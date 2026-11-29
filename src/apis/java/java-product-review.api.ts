@@ -1,5 +1,14 @@
 import { backendRequest } from '../backend-request';
 
+export type JavaProductReviewReply = {
+  id: string;
+  reviewId: string;
+  authorType: 'CUSTOMER' | 'ADMIN' | string;
+  authorName?: string;
+  message: string;
+  createdAt?: string;
+};
+
 export type JavaProductReview = {
   id: string;
   productId: string;
@@ -12,6 +21,7 @@ export type JavaProductReview = {
   adminReply?: string | null;
   rejectedReason?: string | null;
   createdAt?: string;
+  replies?: JavaProductReviewReply[];
 };
 
 export const javaListProductReviews = (status?: string) => {

@@ -29,6 +29,7 @@ export interface FormPageHeaderProps {
   onBack: () => void;
   onCancel?: () => void;
   onSave?: () => void;
+  cancelLabel?: string;
   saveLabel?: string;
   loading?: boolean;
   disabled?: boolean;
@@ -50,6 +51,7 @@ export const FormPageHeader = ({
   onBack,
   onCancel,
   onSave,
+  cancelLabel = "Cancel",
   saveLabel = "Save",
   loading = false,
   disabled = false,
@@ -87,7 +89,7 @@ export const FormPageHeader = ({
           {actionsStart}
           {onCancel ? (
             <CustomButton variant="outline" onClick={onCancel} disabled={loading} unauthorizedMode="disable" {...(cancelPermission ?? {})}>
-              Cancel
+              {cancelLabel}
             </CustomButton>
           ) : null}
           {onSave ? (

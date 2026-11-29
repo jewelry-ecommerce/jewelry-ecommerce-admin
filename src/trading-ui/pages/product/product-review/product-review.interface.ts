@@ -5,6 +5,14 @@ export enum ProductReviewStatus {
   HIDDEN = 'hidden',
 }
 
+export interface ProductReviewReply {
+  id: string;
+  authorType: string;
+  authorName?: string;
+  message: string;
+  createdAt?: string;
+}
+
 export interface ProductReview {
   id: string;
   authorName: string;
@@ -18,4 +26,5 @@ export interface ProductReview {
   reviewImages: string[];
   createdAt: string;
   status: ProductReviewStatus;
+  replies?: ProductReviewReply[];
 }

@@ -251,6 +251,7 @@ export const DASHBOARD_SIDEBAR_NAV: DashboardSidebarNavGroup[] = [
         title: "Phân quyền người dùng",
         path: ROUTE_PATH.USER_PAGE_PERMISSIONS,
         tabCode: "access",
+        relatedPaths: [ROUTE_PATH.USER_PERMISSION_CREATE],
       },
     ],
   },

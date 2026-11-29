@@ -1,5 +1,5 @@
-import { LogoutRounded, NotificationsNoneRounded, PersonOutlineRounded } from "@mui/icons-material";
-import { Avatar, Badge, Divider, IconButton, Menu, MenuItem, Stack, Typography } from "@mui/material";
+import { LockResetRounded, LogoutRounded, PersonOutlineRounded } from "@mui/icons-material";
+import { Avatar, Divider, IconButton, Menu, MenuItem, Stack, Typography } from "@mui/material";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -12,13 +12,20 @@ import { useAppDispatch, useAppSelector } from "@/redux/store.redux";
 import { ROUTE_PATH } from "@/router/route.path";
 import { COLOR, STYLE } from "@/theme/design-tokens";
 
-const UNREAD_NOTIFICATION_COUNT = 3;
-
 export const DashboardHeader = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const [userMenuAnchor, setUserMenuAnchor] = useState<HTMLElement | null>(null);
+
+  const openUserMenu = (event: React.MouseEvent<HTMLElement>) => {
+    setUserMenuAnchor(event.currentTarget);
+  };
+
+  const handleChangePassword = () => {
+    setUserMenuAnchor(null);
+    navigate(ROUTE_PATH.CHANGE_PASSWORD);
+  };
 
   const handleLogout = async () => {
     setUserMenuAnchor(null);
@@ -51,22 +58,25 @@ export const DashboardHeader = () => {
         >
           JEWELRY
         </Typography>
-        <IconButton aria-label={`${UNREAD_NOTIFICATION_COUNT} thông báo chưa đọc`} sx={{ color: "#FFFFFF" }}>
-          <Badge badgeContent={UNREAD_NOTIFICATION_COUNT} color="error">
-            <NotificationsNoneRounded fontSize="small" />
-          </Badge>
-        </IconButton>
         <Divider orientation="vertical" flexItem sx={{ borderColor: "#FFFFFF", mx: 0.5 }} />
-        <IconButton aria-label="Tài khoản" onClick={(event) => setUserMenuAnchor(event.currentTarget)} sx={{ p: 0.25 }}>
-          <Avatar
-            src={user?.avatar ?? undefined}
-            alt={user?.displayName ?? "Admin"}
-            sx={{ width: 38, height: 38, border: "3px solid #FFFFFF", bgcolor: "#334155" }}
-          >
-            <PersonOutlineRounded sx={{ fontSize: 17 }} />
-          </Avatar>
-        </IconButton>
-        <Typography sx={{ color: "#FFFFFF", ...TYPOGRAPHY_STYLES.base.bold }}>{user?.displayName ?? "Admin"}</Typography>
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={0.75}
+          onClick={openUserMenu}
+          sx={{ cursor: "pointer", userSelect: "none" }}
+        >
+          <IconButton aria-label="Tài khoản" sx={{ p: 0.25 }}>
+            <Avatar
+              src={user?.avatar ?? undefined}
+              alt={user?.displayName ?? "Admin"}
+              sx={{ width: 38, height: 38, border: "3px solid #FFFFFF", bgcolor: "#334155" }}
+            >
+              <PersonOutlineRounded sx={{ fontSize: 17 }} />
+            </Avatar>
+          </IconButton>
+          <Typography sx={{ color: "#FFFFFF", ...TYPOGRAPHY_STYLES.base.bold }}>{user?.displayName ?? "Admin"}</Typography>
+        </Stack>
       </Stack>
       <Menu
         anchorEl={userMenuAnchor}
@@ -83,6 +93,10 @@ export const DashboardHeader = () => {
           ) : null}
         </Stack>
         <Divider />
+        <MenuItem onClick={handleChangePassword} sx={{ gap: 1 }}>
+          <LockResetRounded fontSize="small" />
+          Đổi mật khẩu
+        </MenuItem>
         <MenuItem onClick={() => void handleLogout()} sx={{ gap: 1, color: COLOR.STATUS.dangerFg }}>
           <LogoutRounded fontSize="small" />
           Đăng xuất

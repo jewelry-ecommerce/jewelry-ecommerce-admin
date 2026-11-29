@@ -22,6 +22,9 @@ export const listPermissionPages = () =>
 
 export const listAccessUsers = () => backendRequest<AdminAccessUser[]>('admin/users', 'GET');
 
+export const getAccessUser = (userId: string | number) =>
+  backendRequest<AdminAccessUser>(`admin/users/${userId}`, 'GET');
+
 export const getUserPagePermissions = (userId: string | number) =>
   backendRequest<PagePermissionGrant[]>(`admin/users/${userId}/page-permissions`, 'GET');
 

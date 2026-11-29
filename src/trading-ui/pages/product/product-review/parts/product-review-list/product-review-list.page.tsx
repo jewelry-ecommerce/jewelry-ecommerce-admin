@@ -5,9 +5,9 @@ import { DataTableStatusTabs, DataTableToolbar, type DataTableToolbarAction } fr
 import { useCallback, useMemo, useState } from 'react';
 import useSWR from 'swr';
 import { isJavaBackend } from '@/common/config/app.config';
-import { javaApproveProductReview, javaListProductReviews, javaRejectProductReview, javaReplyProductReview } from '@/apis/java/java-product-review.api';
+import { javaListProductReviews, javaReplyProductReview } from '@/apis/java/java-product-review.api';
 import { createSharedTimeFilterToolbarAction } from '../../../../../components/time-filter/shared-time-filter';
-import { CheckCircleBroken, Send01, XCircle } from '@untitledui/icons';
+import { Send01 } from '@untitledui/icons';
 import { TYPOGRAPHY_STYLES } from '../../../../../common/constant/typography.constant';
 import { CustomButton } from '../../../../../components/button';
 import { PRODUCT_REVIEWS_PAGE_SCOPE } from '../../../product-permission.constants';
@@ -17,8 +17,6 @@ import { StackRowAlignCenter } from '../../../../../components/styled';
 import { ProductReviewCard } from '../../components/product-review-card.component';
 import { MOCK_PRODUCT_REVIEWS, PRODUCT_REVIEW_STATUS_TABS } from '../../product-review.constant';
 import { EmptyComponent } from '../../../../../components/empty/empty.component';
-import { ProductReviewApproveDialog } from '../../components/product-review-approve-dialog.component';
-import { ProductReviewRejectDialog } from '../../components/product-review-reject-dialog.component';
 import { ProductReviewReplyDialog } from '../../components/product-review-reply-dialog.component';
 import { ProductReviewStatus, type ProductReview } from '../../product-review.interface';
 import { SnackbarType, useSnackbar } from '@/hooks/use-snackbar.hook';
@@ -33,26 +31,18 @@ const mapJavaStatus = (status: string): ProductReviewStatus => {
 export const ProductReviewListPage = () => {
   const canViewList = useListPageViewAccess(PRODUCT_REVIEWS_PAGE_SCOPE, { listApiCode: 'api_product_review_list' });
   const { showSnackbar } = useSnackbar();
-  const [activeTab, setActiveTab] = useState<ProductReviewStatus>(ProductReviewStatus.PENDING);
+  const [activeTab, setActiveTab] = useState<ProductReviewStatus>(ProductReviewStatus.APPROVED);
   const [searchValue, setSearchValue] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  // Dialog States
-  const [isApproveDialogOpen, setIsApproveDialogOpen] = useState<{ data: string[]; toggle: boolean }>({
-    data: [],
-    toggle: false,
-  });
-  const [isRejectDialogOpen, setIsRejectDialogOpen] = useState<{ data: string[]; toggle: boolean }>({
-    data: [],
-    toggle: false,
-  });
   const [isReplyDialogOpen, setIsReplyDialogOpen] = useState<{ data: string[]; toggle: boolean }>({
     data: [],
     toggle: false,
   });
 
-  const javaStatus = activeTab === ProductReviewStatus.APPROVED ? 'APPROVED' : activeTab === ProductReviewStatus.REJECTED ? 'REJECTED' : 'PENDING';
-  const reviewsSwr = useSWR(canViewList && isJavaBackend() ? ['admin/product-reviews', javaStatus] : null, () => javaListProductReviews(javaStatus));
+  const reviewsSwr = useSWR(canViewList && isJavaBackend() ? ['admin/product-reviews', 'APPROVED'] : null, () =>
+    javaListProductReviews('APPROVED'),
+  );
 
   const filteredReviews = useMemo(() => {
     const q = searchValue.trim().toLowerCase();
@@ -70,6 +60,13 @@ export const ProductReviewListPage = () => {
         reviewImages: row.images ?? [],
         createdAt: row.createdAt || '',
         status: mapJavaStatus(row.status),
+        replies: (row.replies ?? []).map((reply) => ({
+          id: reply.id,
+          authorType: reply.authorType,
+          authorName: reply.authorName,
+          message: reply.message,
+          createdAt: reply.createdAt,
+        })),
       }));
       return q ? rows.filter((r) => `${r.authorName} ${r.reviewTitle} ${r.reviewContent}`.toLowerCase().includes(q)) : rows;
     }
@@ -105,14 +102,6 @@ export const ProductReviewListPage = () => {
     setSelectedIds((prev) => (checked ? [...prev, id] : prev.filter((i) => i !== id)));
   }, []);
 
-  const openApprove = (ids: string[]) => {
-    setIsApproveDialogOpen({ data: ids, toggle: true });
-  };
-
-  const openReject = (ids: string[]) => {
-    setIsRejectDialogOpen({ data: ids, toggle: true });
-  };
-
   const openReply = (ids: string[]) => {
     setIsReplyDialogOpen({ data: ids, toggle: true });
   };
@@ -147,84 +136,41 @@ export const ProductReviewListPage = () => {
             <DataTableToolbar embedded searchValue={searchValue} onSearchChange={setSearchValue} searchPlaceholder="Tìm theo tên trang hoặc URL..." actions={toolbarActions} />
           </Box>
 
-          {activeTab !== ProductReviewStatus.REJECTED && (
-            <Box
-              sx={{
-                p: '16px 12px',
-                border: '1px solid #E5E7EB',
-                bgcolor: '#FFFFFF',
-                borderRadius: '10px',
-              }}
-            >
-              <StackRowAlignCenter gap={2}>
-                <StackRowAlignCenter gap={1.5}>
-                  <CheckboxComponent size="medium" checked={isAllSelected} indeterminate={isIndeterminate} isSameButton={true} onChange={(_, next) => handleToggleAll(next)} sx={{ p: 0 }} />
-                  <Typography sx={{ ...TYPOGRAPHY_STYLES.base.semibold, color: '#333333' }}>Chọn tất cả ({selectedIds.length})</Typography>
-                </StackRowAlignCenter>
-
-                <Box sx={{ width: '1px', height: 32, bgcolor: '#E5E7EB' }} />
-
-                <StackRowAlignCenter gap={2}>
-                  {activeTab === ProductReviewStatus.PENDING ? (
-                    <>
-                      <CustomButton
-                        variant="primary"
-                        fullWidth={false}
-                        startIcon={<CheckCircleBroken size={18} />}
-                        disabled={selectedIds.length === 0}
-                        onClick={() => openApprove(selectedIds)}
-                        sx={{
-                          bgcolor: '#2E90FA',
-                          color: '#FFFFFF',
-                          borderRadius: '10px',
-                          padding: '6px 12px',
-                          '&:hover': { bgcolor: '#1570EF' },
-                          '&:disabled': { bgcolor: '#D1E9FF', color: '#FFFFFF' },
-                        }}
-                      >
-                        Duyệt
-                      </CustomButton>
-                      <CustomButton
-                        variant="primary"
-                        fullWidth={false}
-                        startIcon={<XCircle size={18} />}
-                        disabled={selectedIds.length === 0}
-                        onClick={() => openReject(selectedIds)}
-                        sx={{
-                          bgcolor: '#F04438',
-                          color: '#FFFFFF',
-                          borderRadius: '10px',
-                          padding: '6px 12px',
-                          '&:hover': { bgcolor: '#D92D20' },
-                          '&:disabled': { bgcolor: '#FEE4E2', color: '#FFFFFF' },
-                        }}
-                      >
-                        Từ chối duyệt
-                      </CustomButton>
-                    </>
-                  ) : activeTab === ProductReviewStatus.APPROVED ? (
-                    <CustomButton
-                      variant="outline"
-                      fullWidth={false}
-                      startIcon={<Send01 size={18} />}
-                      disabled={selectedIds.length === 0}
-                      onClick={() => openReply(selectedIds)}
-                      sx={{
-                        color: '#344054',
-                        borderColor: '#D0D5DD',
-                        borderRadius: '10px',
-                        padding: '6px 12px',
-                        '&:hover': { bgcolor: '#F9FAFB', borderColor: '#D0D5DD' },
-                        '&:disabled': { color: '#98A2B3', borderColor: '#EAECF0' },
-                      }}
-                    >
-                      Trả lời
-                    </CustomButton>
-                  ) : null}
-                </StackRowAlignCenter>
+          <Box
+            sx={{
+              p: '16px 12px',
+              border: '1px solid #E5E7EB',
+              bgcolor: '#FFFFFF',
+              borderRadius: '10px',
+            }}
+          >
+            <StackRowAlignCenter gap={2}>
+              <StackRowAlignCenter gap={1.5}>
+                <CheckboxComponent size="medium" checked={isAllSelected} indeterminate={isIndeterminate} isSameButton={true} onChange={(_, next) => handleToggleAll(next)} sx={{ p: 0 }} />
+                <Typography sx={{ ...TYPOGRAPHY_STYLES.base.semibold, color: '#333333' }}>Chọn tất cả ({selectedIds.length})</Typography>
               </StackRowAlignCenter>
-            </Box>
-          )}
+
+              <Box sx={{ width: '1px', height: 32, bgcolor: '#E5E7EB' }} />
+
+              <CustomButton
+                variant="outline"
+                fullWidth={false}
+                startIcon={<Send01 size={18} />}
+                disabled={selectedIds.length === 0}
+                onClick={() => openReply(selectedIds)}
+                sx={{
+                  color: '#344054',
+                  borderColor: '#D0D5DD',
+                  borderRadius: '10px',
+                  padding: '6px 12px',
+                  '&:hover': { bgcolor: '#F9FAFB', borderColor: '#D0D5DD' },
+                  '&:disabled': { color: '#98A2B3', borderColor: '#EAECF0' },
+                }}
+              >
+                Trả lời
+              </CustomButton>
+            </StackRowAlignCenter>
+          </Box>
 
           {filteredReviews.length > 0 ? (
             <Stack gap={2}>
@@ -234,10 +180,7 @@ export const ProductReviewListPage = () => {
                   {...review}
                   checked={selectedIds.includes(review.id)}
                   onToggleChecked={(checked) => handleToggleRow(review.id, checked)}
-                  onApprove={activeTab === ProductReviewStatus.PENDING ? () => openApprove([review.id]) : undefined}
-                  onReject={activeTab === ProductReviewStatus.PENDING ? () => openReject([review.id]) : undefined}
-                  onReply={activeTab === ProductReviewStatus.APPROVED ? () => openReply([review.id]) : undefined}
-                  onViewReason={activeTab === ProductReviewStatus.REJECTED ? () => console.log('View reason', review.id) : undefined}
+                  onReply={() => openReply([review.id])}
                 />
               ))}
             </Stack>
@@ -249,52 +192,6 @@ export const ProductReviewListPage = () => {
         </Stack>
       </WrapperComponent>
 
-      {isApproveDialogOpen.toggle && (
-        <ProductReviewApproveDialog
-          open={isApproveDialogOpen.toggle}
-          count={isApproveDialogOpen.data.length}
-          onClose={() => setIsApproveDialogOpen({ data: [], toggle: false })}
-          onConfirm={() => {
-            void (async () => {
-              try {
-                if (isJavaBackend()) {
-                  await Promise.all(isApproveDialogOpen.data.map((id) => javaApproveProductReview(id)));
-                  await reviewsSwr.mutate();
-                }
-                showSnackbar({ type: SnackbarType.SUCCESS, message: 'Đã duyệt đánh giá.' });
-              } catch (error) {
-                showSnackbar({ type: SnackbarType.ERROR, message: getErrorMessage(error) });
-              } finally {
-                setIsApproveDialogOpen({ data: [], toggle: false });
-                setSelectedIds([]);
-              }
-            })();
-          }}
-        />
-      )}
-      {isRejectDialogOpen.toggle && (
-        <ProductReviewRejectDialog
-          open={isRejectDialogOpen.toggle}
-          count={isRejectDialogOpen.data.length}
-          onClose={() => setIsRejectDialogOpen({ data: [], toggle: false })}
-          onConfirm={(reason) => {
-            void (async () => {
-              try {
-                if (isJavaBackend()) {
-                  await Promise.all(isRejectDialogOpen.data.map((id) => javaRejectProductReview(id, reason)));
-                  await reviewsSwr.mutate();
-                }
-                showSnackbar({ type: SnackbarType.SUCCESS, message: 'Đã từ chối đánh giá.' });
-              } catch (error) {
-                showSnackbar({ type: SnackbarType.ERROR, message: getErrorMessage(error) });
-              } finally {
-                setIsRejectDialogOpen({ data: [], toggle: false });
-                setSelectedIds([]);
-              }
-            })();
-          }}
-        />
-      )}
       {isReplyDialogOpen.toggle && (
         <ProductReviewReplyDialog
           open={isReplyDialogOpen.toggle}

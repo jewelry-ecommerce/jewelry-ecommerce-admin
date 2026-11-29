@@ -1,9 +1,8 @@
 import { type ProductReview, ProductReviewStatus } from './product-review.interface';
 
+/** Thesis: review gắn đơn đã giao → auto APPROVED; admin chỉ xem + reply. */
 export const PRODUCT_REVIEW_STATUS_TABS = [
-  { value: ProductReviewStatus.PENDING, label: 'Chờ duyệt', count: 400 },
-  { value: ProductReviewStatus.APPROVED, label: 'Đã duyệt', count: 38 },
-  { value: ProductReviewStatus.REJECTED, label: 'Từ chối duyệt', count: 400 },
+  { value: ProductReviewStatus.APPROVED, label: 'Đánh giá', count: 38 },
 ];
 
 export const MOCK_PRODUCT_REVIEWS: ProductReview[] = [

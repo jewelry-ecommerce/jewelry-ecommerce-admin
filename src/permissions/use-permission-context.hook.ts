@@ -4,7 +4,7 @@ import type { PermissionContextValue } from "@/permissions/permission.interface"
 import { ROUTE_PATH } from "@/router/route.path";
 
 /** Routes any signed-in admin may open regardless of role. */
-export const ALWAYS_ALLOWED_PATHS: readonly string[] = [ROUTE_PATH.DASHBOARD, ROUTE_PATH.NO_ACCESS];
+export const ALWAYS_ALLOWED_PATHS: readonly string[] = [ROUTE_PATH.DASHBOARD, ROUTE_PATH.NO_ACCESS, ROUTE_PATH.CHANGE_PASSWORD];
 
 /**
  * Default value of the permission context: nothing is granted. Rendering a gated control outside the

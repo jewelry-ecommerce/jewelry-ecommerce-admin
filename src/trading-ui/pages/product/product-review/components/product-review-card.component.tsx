@@ -11,6 +11,14 @@ import { ProductReviewRating } from './product-review-rating.component';
 import dayjs from 'dayjs';
 import React from 'react';
 
+export interface ProductReviewCardReply {
+  id: string;
+  authorType: string;
+  authorName?: string;
+  message: string;
+  createdAt?: string;
+}
+
 export interface ProductReviewCardProps {
   authorName: string;
   orderCode: string;
@@ -22,6 +30,7 @@ export interface ProductReviewCardProps {
   reviewContent: string;
   reviewImages: string[];
   createdAt: string;
+  replies?: ProductReviewCardReply[];
   checked?: boolean;
   onToggleChecked?: (checked: boolean) => void;
   onApprove?: () => void;
@@ -122,7 +131,14 @@ const ReviewCardProductInfo = ({ productImage, productName, productSku }: Partia
   </StackRowAlignCenter>
 );
 
-const ReviewCardContent = ({ rating = 0, createdAt, reviewTitle, reviewContent, reviewImages = [] }: Partial<ProductReviewCardProps>) => (
+const ReviewCardContent = ({
+  rating = 0,
+  createdAt,
+  reviewTitle,
+  reviewContent,
+  reviewImages = [],
+  replies = [],
+}: Partial<ProductReviewCardProps>) => (
   <Stack sx={{ flex: 1, gap: 1.5, p: 2 }}>
     <StackRowAlignCenterJustBetween>
       <ProductReviewRating value={rating} />
@@ -148,6 +164,29 @@ const ReviewCardContent = ({ rating = 0, createdAt, reviewTitle, reviewContent, 
         ))}
       </StackRow>
     )}
+    {replies.length > 0 ? (
+      <Stack sx={{ gap: 1, mt: 0.5 }}>
+        <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.semibold, color: '#344054' }}>Thread phản hồi</Typography>
+        {replies.map((reply) => (
+          <Box
+            key={reply.id}
+            sx={{
+              p: 1.25,
+              borderRadius: '8px',
+              bgcolor: reply.authorType === 'ADMIN' ? '#ECFFD0' : '#F8FAFC',
+              border: '1px solid #E5E7EB',
+            }}
+          >
+            <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.semibold, color: '#101828', mb: 0.5 }}>
+              {reply.authorType === 'ADMIN' ? 'Cửa hàng' : reply.authorName || 'Khách'}
+            </Typography>
+            <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.regular, color: '#344054', whiteSpace: 'pre-wrap' }}>
+              {reply.message}
+            </Typography>
+          </Box>
+        ))}
+      </Stack>
+    ) : null}
   </Stack>
 );
 

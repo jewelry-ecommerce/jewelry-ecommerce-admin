@@ -95,3 +95,12 @@ export async function javaLogout(): Promise<{ success: true }> {
 export async function javaGetMe(): Promise<AdminUser> {
   return javaAdminUser(await backendRequest<JavaUser>('admin/auth/me'));
 }
+
+export type JavaChangePasswordPayload = {
+  currentPassword: string;
+  newPassword: string;
+};
+
+export async function javaChangePassword(payload: JavaChangePasswordPayload): Promise<{ success: boolean; message: string }> {
+  return backendRequest<{ success: boolean; message: string }>('admin/auth/change-password', 'POST', payload);
+}

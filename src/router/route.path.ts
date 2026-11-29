@@ -95,8 +95,11 @@ export const ROUTE_PATH = {
   SETTING_SEO: "/settings/seo",
   SETTING_ANALYTICS: "/settings/analytics",
   SETTING_LIVE_CHAT: "/settings/live-chat",
-  /** Phân quyền trang theo user — chỉ ROOT. */
+  /** Phân quyền trang theo user — chỉ ROOT/ADMIN. */
   USER_PAGE_PERMISSIONS: "/settings/user-permissions",
+  USER_PERMISSION_CREATE: "/settings/user-permissions/create",
+  USER_PERMISSION_EDIT: "/settings/user-permissions/:userId/edit",
+  CHANGE_PASSWORD: "/change-password",
 
   EXCHANGE: "/exchange",
   REFUND_PROPOSAL: "/order/refund-proposals",
@@ -156,6 +159,9 @@ export const getInquiryDetailPath = (inquiryCode: string): string => `/inquiries
 
 /** No-access redirect carrying the reason so the page can explain what was blocked. */
 export const getNoAccessPath = (reason: "permission" | "route" = "permission"): string => `${ROUTE_PATH.NO_ACCESS}?reason=${reason}`;
+
+export const getUserPermissionEditPath = (userId: string | number): string =>
+  `/settings/user-permissions/${encodeURIComponent(String(userId))}/edit`;
 export const getProductAttributeDetailPath = (id: string): string => "/attributes/" + encodeURIComponent(id);
 export const getLabelContentDetailPath = (id: string): string => "/cms/labels/" + encodeURIComponent(id);
 export const getLabelContentUpdatePath = (id: string): string => getLabelContentDetailPath(id) + "/edit";
