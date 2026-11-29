@@ -1,3 +1,5 @@
+import { isJavaBackend } from '@/common/config/app.config';
+import { backendRequest } from '@/apis/backend-request';
 import { axiosRequest } from '../../common/configs';
 import { WMS_API_BASE } from '../../common/constant/ware-house/api-base-response.interface';
 import { PACKING_GHN_WAYBILL_PAGE_SIZE } from '../../pages/warehouse/packing-station/utils/packing-station.constants';
@@ -5,6 +7,7 @@ import type { GhnPrintWaybillRequest, GhnPrintWaybillResult } from './order-ship
 
 const GHN_PRINT_PATH = `${WMS_API_BASE}mobile/outbound-packing/print`;
 const GHN_SYNC_BY_CLIENT_CODE_PATH = 'order/orders/shipments/ghn/sync-by-client-code';
+const JAVA_GHN_SYNC_BY_CLIENT_CODE_PATH = 'admin/orders/shipments/ghn/sync-by-client-code';
 
 function unwrapGatewayPayload<T>(response: unknown): T | null {
   if (response == null) return null;
@@ -98,6 +101,11 @@ export async function syncGhnShipmentByClientCode(clientOrderCode: string): Prom
   const code = String(clientOrderCode ?? '').trim();
   if (!code) {
     throw new Error('Thiếu mã đơn để đồng bộ vận đơn.');
+  }
+
+  if (isJavaBackend()) {
+    await backendRequest(JAVA_GHN_SYNC_BY_CLIENT_CODE_PATH, 'POST', { clientOrderCode: code });
+    return;
   }
 
   const res = await axiosRequest.post(GHN_SYNC_BY_CLIENT_CODE_PATH, { clientOrderCode: code });
