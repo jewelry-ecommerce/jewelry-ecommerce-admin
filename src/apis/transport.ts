@@ -2,7 +2,8 @@ import axios, { type AxiosRequestConfig } from "axios";
 import { store } from "@/redux/store.redux";
 
 import { getApiBaseUrl, getDataSourceMode, isJavaBackend } from "@/common/config/app.config";
-import { unwrapJava } from "./java/java-envelope";
+import { javaEnvelopeFailure, unwrapJava } from "./java/java-envelope";
+import { refreshJavaAdminSession } from "./java/java-auth-session";
 
 /**
  * Single transport boundary — mirrors `jewelry-commerce-client/src/utils/api/transport.ts`.
@@ -57,13 +58,18 @@ const toApiError = (error: unknown): ApiError => {
   if (error instanceof ApiError) return error;
 
   if (axios.isAxiosError(error)) {
-    const payload = error.response?.data as Partial<ApiErrorPayload> | undefined;
+    const payload = error.response?.data as Record<string, unknown> | undefined;
+    const failure = payload ? javaEnvelopeFailure(payload) : undefined;
     return new ApiError(
       {
-        code: payload?.code ?? "REQUEST_FAILED",
-        message: payload?.message ?? error.message ?? "The request could not be completed.",
+        code: failure?.code ?? (typeof payload?.code === "string" ? payload.code : "REQUEST_FAILED"),
+        message:
+          failure?.message ??
+          (typeof payload?.message === "string" ? payload.message : undefined) ??
+          error.message ??
+          "The request could not be completed.",
       },
-      error.response?.status ?? 500,
+      failure?.status ?? error.response?.status ?? 500,
     );
   }
 
@@ -76,7 +82,10 @@ const toApiError = (error: unknown): ApiError => {
   return new ApiError({ code: "UNEXPECTED_ERROR", message: "Unexpected error." }, 500);
 };
 
-export const apiRequest = async <TResult>(descriptor: ApiDescriptor<TResult>): Promise<TResult> => {
+const isAuthPath = (path: string) => path.includes("auth/login") || path.includes("auth/logout") || path.includes("auth/refresh");
+
+export const apiRequest = async <TResult>(descriptor: ApiDescriptor<TResult>, retryAuth = true): Promise<TResult> => {
+  const tokenAtStart = store.getState().auth.accessToken;
   try {
     if (getDataSourceMode() === "MOCK") {
       return await descriptor.mock();
@@ -88,12 +97,27 @@ export const apiRequest = async <TResult>(descriptor: ApiDescriptor<TResult>): P
       url: descriptor.path,
       params: dropEmptyQueryValues(descriptor.query),
       data: descriptor.body,
-      headers: { Accept: "application/json", ...(store.getState().auth.accessToken ? { Authorization: "Bearer " + store.getState().auth.accessToken } : {}) },
+      headers: {
+        Accept: "application/json",
+        ...(tokenAtStart ? { Authorization: "Bearer " + tokenAtStart } : {}),
+      },
     };
 
-    const response = await httpClient.request<TResult>(config);
-    return isJavaBackend() ? unwrapJava<TResult>(response.data) : response.data;
+    const response = await httpClient.request(config);
+    if (isJavaBackend()) {
+      const failure = javaEnvelopeFailure(response.data);
+      if (failure) throw new ApiError({ code: failure.code, message: failure.message }, failure.status);
+      return unwrapJava<TResult>(response.data);
+    }
+    return response.data as TResult;
   } catch (error) {
+    const unauthorized = axios.isAxiosError(error) && error.response?.status === 401;
+    if (isJavaBackend() && retryAuth && unauthorized && tokenAtStart && !isAuthPath(descriptor.path)) {
+      const changed = store.getState().auth.accessToken !== tokenAtStart;
+      if (changed || (await refreshJavaAdminSession())) {
+        return apiRequest(descriptor, false);
+      }
+    }
     throw toApiError(error);
   }
 };
