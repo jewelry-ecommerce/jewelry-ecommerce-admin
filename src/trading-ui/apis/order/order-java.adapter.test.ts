@@ -61,8 +61,8 @@ test('cancel uses Java code endpoint and POST body rather than numeric ID endpoi
   expect(result.data.status).toBe(OrderStatus.CANCELLED);
 });
 
-test('Java status action sends CONFIRMED/SHIPPING/DELIVERED to the code endpoint', async () => {
-  for (const target of ['CONFIRMED', 'SHIPPING', 'DELIVERED']) {
+test('Java status action sends CONFIRMED/SHIPPING to the code endpoint', async () => {
+  for (const target of ['CONFIRMED', 'SHIPPING']) {
     transport.request.mockResolvedValueOnce({ ...order, status: target });
     const result = await changeJavaSourceOrder('JEW-903', target);
     expect(transport.request).toHaveBeenLastCalledWith('admin/orders/JEW-903/status', 'PATCH', { status: target });

@@ -5,8 +5,9 @@ export const JAVA_OPERATIONS = {
   pageSize: 20, adjustmentReasons: ["RECEIPT", "DAMAGE", "CORRECTION"],
   reasonLabels: { RECEIPT: "Nhập hàng", DAMAGE: "Hàng hỏng", CORRECTION: "Điều chỉnh" },
   referenceMaxLength: 100, noteMaxLength: 500,
+  // DELIVERED từ GHN webhook/sync, không phải primary action admin.
   transitions: { PENDING: ["CONFIRMED", "CANCELLED"], CONFIRMED: ["SHIPPING", "CANCELLED"],
-    SHIPPING: ["DELIVERED", "CANCELLED"], DELIVERED: [], CANCELLED: [], RETURNED: [] } as Record<string, string[]>,
+    SHIPPING: ["CANCELLED"], DELIVERED: [], CANCELLED: [], RETURNED: [] } as Record<string, string[]>,
 } as const;
 export interface JavaAdminOrderLine { id: number; name: string; skuId: number; quantity: number; unitPrice: number; lineTotal: number; imageUrl?: string }
 export interface JavaAdminOrder {
