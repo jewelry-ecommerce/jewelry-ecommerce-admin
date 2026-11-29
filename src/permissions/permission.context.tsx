@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from "react";
 
 import type { AdminRoleCode } from "@/apis/auth/auth.interface";
 import type { PermissionContextValue, RolePermissionGrant } from "@/permissions/permission.interface";
-import { buildActionKey, buildTabKey, grantsToPermissionGrant, ROLE_PERMISSIONS } from "@/permissions/role.constant";
+import { buildActionKey, buildTabKey, grantsToPermissionGrant, mergeRolePermissions, ROLE_PERMISSIONS } from "@/permissions/role.constant";
 import { ALWAYS_ALLOWED_PATHS, DENY_ALL, PermissionContext } from "@/permissions/use-permission-context.hook";
 import { useAppSelector } from "@/redux/store.redux";
 import { collectNavLeaves, resolveLeafMenuCode, isNavItemWithChildren, type DashboardSidebarNavItem, type DashboardSidebarNavGroup } from "@/router/dashboard-sidebar.nav";
@@ -19,13 +19,20 @@ const toGrantSet = (grant: string[] | "*"): Set<string> | "all" => (grant === "*
 
 const resolveGrant = (
   role: AdminRoleCode | null,
+  roles: readonly AdminRoleCode[],
   root: boolean,
   pagePermissions: RolePermissionGrant | null,
   usePageGrants: boolean,
 ): RolePermissionGrant | null => {
   if (root) return ROLE_PERMISSIONS.ROOT;
-  // Java session: grants array is the source of truth (empty = no pages).
-  if (usePageGrants) return pagePermissions ?? grantsToPermissionGrant([]);
+  if (roles.includes("ADMIN")) return ROLE_PERMISSIONS.ADMIN;
+  // Quyền module = gộp theo roles; matrix trang chỉ bổ sung khi có grant thật.
+  const fromRoles = mergeRolePermissions(roles.length > 0 ? roles : role ? [role] : []);
+  if (fromRoles) return fromRoles;
+  if (usePageGrants) {
+    const hasPages = Boolean(pagePermissions && (pagePermissions.menuCodes === "*" || pagePermissions.menuCodes.length > 0));
+    return hasPages ? pagePermissions : grantsToPermissionGrant([]);
+  }
   if (pagePermissions && (pagePermissions.menuCodes === "*" || pagePermissions.menuCodes.length > 0)) {
     return pagePermissions;
   }
@@ -61,13 +68,14 @@ const resolveRouteScope = (pathname: string): { menuCode: string; tabCode: strin
 export const PermissionProvider = ({ children }: { children: ReactNode }) => {
   const user = useAppSelector((state) => state.auth.user);
   const role = user?.role ?? null;
+  const roles = user?.roles ?? [];
   const root = Boolean(user?.root || user?.roles?.includes("ROOT"));
-  /** Java login always sends pagePermissions (may be []); empty = no page access. Mock may omit and fall back to role matrix. */
-  const usePageGrants = !root && Array.isArray(user?.pagePermissions);
+  /** Java login always sends pagePermissions (may be []); module roles vẫn là nguồn menu chính. */
+  const usePageGrants = !root && !roles.includes("ADMIN") && Array.isArray(user?.pagePermissions);
   const fromPages = usePageGrants ? grantsToPermissionGrant(user?.pagePermissions ?? []) : null;
 
   const value = useMemo<PermissionContextValue>(() => {
-    const grant = resolveGrant(role, root, fromPages, usePageGrants);
+    const grant = resolveGrant(role, roles, root, fromPages, usePageGrants);
     if (!grant) return DENY_ALL;
     const grants = buildGrantSets(grant);
 
@@ -133,7 +141,7 @@ export const PermissionProvider = ({ children }: { children: ReactNode }) => {
       canAccessRoute,
       filterSidebarNav,
     };
-  }, [fromPages, role, root, usePageGrants]);
+  }, [fromPages, role, roles, root, usePageGrants]);
 
   return <PermissionContext.Provider value={value}>{children}</PermissionContext.Provider>;
 };

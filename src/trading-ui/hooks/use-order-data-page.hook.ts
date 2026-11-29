@@ -14,14 +14,11 @@ import { ROUTE_PATH, getOrderClonePath, getOrderDetailPath, getOrderEditPath } f
 import { areAdvancedFiltersEqual, countActiveAdvancedFilters, createEmptyStatusCounts, mapOrderSummaryToStatusCounts, normalizeAdvancedFilters } from '../pages/order/order-data.helpers';
 import { downloadRemoteFile } from '../common/helpers';
 import {
-  ORDER_EXPORT_ROUTING_KEY,
   ORDER_SUMMARY_EXPORT_ROUTING_KEY,
   buildOrderExportFiltersFromListState,
   isUnsupportedOrderExportStatusFilter,
   resolveOrderExportTopicConfigId,
 } from '../pages/order/order-export.util';
-import { buildOrderCustomerFboExportFiltersFromListState, resolveOrderCustomerFboExportTopicConfigId } from '../pages/order/order-customer-fbo-export.util';
-import { buildOrderFastInvoiceExportFiltersFromListState, resolveOrderFastInvoiceExportTopicConfigId } from '../pages/order/order-fast-invoice-export.util';
 import { formatTimeFilterLabel } from '../components/time-filter/shared-time-filter';
 import {
   ORDER_INITIAL_ADVANCED_FILTERS,
@@ -513,8 +510,7 @@ export const useOrderDataPage = (permissions: OrderDataPagePermissions = {}) => 
   );
 
   const handleExportOrders = useCallback(
-    /** rowMode `order`: nút Export (1 dòng = 1 đơn); `sku`: nút Export SKU (1 dòng = 1 dòng hàng). */
-    async (type: 'all' | 'current-page' | 'selected', rowMode: 'order' | 'sku' = 'sku') => {
+    async (type: 'all' | 'current-page' | 'selected') => {
       if (exportSubmitting) return;
 
       if (isUnsupportedOrderExportStatusFilter(activeStatus)) {
@@ -554,7 +550,7 @@ export const useOrderDataPage = (permissions: OrderDataPagePermissions = {}) => 
 
       setExportSubmitting(true);
       try {
-        const topicConfigId = await resolveOrderExportTopicConfigId(rowMode === 'order' ? ORDER_SUMMARY_EXPORT_ROUTING_KEY : ORDER_EXPORT_ROUTING_KEY);
+        const topicConfigId = await resolveOrderExportTopicConfigId(ORDER_SUMMARY_EXPORT_ROUTING_KEY);
         const job = await importExportApi.postExportTopicConfigs(topicConfigId, {
           filters: buildOrderExportFiltersFromListState({
             page,
@@ -576,7 +572,7 @@ export const useOrderDataPage = (permissions: OrderDataPagePermissions = {}) => 
         if (!fileUrl) {
           throw new Error('Export hoàn tất nhưng chưa có link tải file.');
         }
-        await downloadRemoteFile(fileUrl, status.fileName?.trim() || (rowMode === 'order' ? 'export-don-hang.xlsx' : 'export-don-hang-sku.xlsx'));
+        await downloadRemoteFile(fileUrl, status.fileName?.trim() || 'export-don-hang.xlsx');
 
         showSnackbar({
           type: SnackbarType.SUCCESS,
@@ -593,136 +589,6 @@ export const useOrderDataPage = (permissions: OrderDataPagePermissions = {}) => 
     },
     [activeStatus, appliedAdvancedFilters, customDateRange, exportSubmitting, page, pageSize, searchValue, selectedOrderIds, selectedTimeOption, showSnackbar, visibleOrders],
   );
-
-  const handleExportOrderCustomerFbo = useCallback(async () => {
-    if (exportSubmitting) return;
-
-    if (isUnsupportedOrderExportStatusFilter(activeStatus)) {
-      showSnackbar({
-        type: SnackbarType.WARNING,
-        message: 'Export chưa hỗ trợ tab Giao hỏa tốc. Vui lòng chuyển sang tab trạng thái khác.',
-      });
-      return;
-    }
-
-    const scope: 'all' | 'selected' = selectedOrderIds.length ? 'selected' : 'all';
-
-    if (scope === 'selected') {
-      const selectedOrders = visibleOrders.filter((order) => selectedOrderIds.includes(order.id));
-      if (!selectedOrders.length) {
-        showSnackbar({
-          type: SnackbarType.WARNING,
-          message: 'Không tìm thấy dữ liệu đơn đã chọn trên trang hiện tại. Hãy chọn lại hoặc đổi trang.',
-        });
-        return;
-      }
-    }
-
-    setExportSubmitting(true);
-    try {
-      const topicConfigId = await resolveOrderCustomerFboExportTopicConfigId();
-      const job = await importExportApi.postExportTopicConfigs(topicConfigId, {
-        filters: buildOrderCustomerFboExportFiltersFromListState({
-          page,
-          pageSize,
-          search: searchValue,
-          activeStatus,
-          selectedTimeOption,
-          customDateRange,
-          advancedFilters: appliedAdvancedFilters,
-          scope,
-          selectedOrderIds,
-          visibleOrders,
-        }),
-      });
-
-      const status = await importExportApi.waitImportExportJobFileUrl(job.jobId);
-      const fileUrl = status.fileUrl?.trim();
-
-      if (!fileUrl) {
-        throw new Error('Export hoàn tất nhưng chưa có link tải file.');
-      }
-
-      await downloadRemoteFile(fileUrl, status.fileName?.trim() || 'Danh_muc_khach_hang.xlsx');
-
-      showSnackbar({
-        type: SnackbarType.SUCCESS,
-        message: 'Đã tải file Export khách hàng cho FBO.',
-      });
-    } catch (error) {
-      showSnackbar({
-        type: SnackbarType.ERROR,
-        message: getErrorMessage(error),
-      });
-    } finally {
-      setExportSubmitting(false);
-    }
-  }, [activeStatus, appliedAdvancedFilters, customDateRange, exportSubmitting, page, pageSize, searchValue, selectedOrderIds, selectedTimeOption, showSnackbar, visibleOrders]);
-
-  const handleExportOrderFastFbo = useCallback(async () => {
-    if (exportSubmitting) return;
-
-    if (isUnsupportedOrderExportStatusFilter(activeStatus)) {
-      showSnackbar({
-        type: SnackbarType.WARNING,
-        message: 'Export chưa hỗ trợ tab Giao hỏa tốc. Vui lòng chuyển sang tab trạng thái khác.',
-      });
-      return;
-    }
-
-    const scope: 'all' | 'selected' = selectedOrderIds.length ? 'selected' : 'all';
-
-    if (scope === 'selected') {
-      const selectedOrders = visibleOrders.filter((order) => selectedOrderIds.includes(order.id));
-      if (!selectedOrders.length) {
-        showSnackbar({
-          type: SnackbarType.WARNING,
-          message: 'Không tìm thấy dữ liệu đơn đã chọn trên trang hiện tại. Hãy chọn lại hoặc đổi trang.',
-        });
-        return;
-      }
-    }
-
-    setExportSubmitting(true);
-    try {
-      const topicConfigId = await resolveOrderFastInvoiceExportTopicConfigId();
-      const job = await importExportApi.postExportTopicConfigs(topicConfigId, {
-        filters: buildOrderFastInvoiceExportFiltersFromListState({
-          page,
-          pageSize,
-          search: searchValue,
-          activeStatus,
-          selectedTimeOption,
-          customDateRange,
-          advancedFilters: appliedAdvancedFilters,
-          scope,
-          selectedOrderIds,
-          visibleOrders,
-        }),
-      });
-
-      const status = await importExportApi.waitImportExportJobFileUrl(job.jobId);
-      const fileUrl = status.fileUrl?.trim();
-
-      if (!fileUrl) {
-        throw new Error('Export hoàn tất nhưng chưa có link tải file.');
-      }
-
-      await downloadRemoteFile(fileUrl, status.fileName?.trim() || 'Hoa_don_ban_hang.xlsx');
-
-      showSnackbar({
-        type: SnackbarType.SUCCESS,
-        message: 'Đã tải file Export đơn hàng cho Fast FBO.',
-      });
-    } catch (error) {
-      showSnackbar({
-        type: SnackbarType.ERROR,
-        message: getErrorMessage(error),
-      });
-    } finally {
-      setExportSubmitting(false);
-    }
-  }, [activeStatus, appliedAdvancedFilters, customDateRange, exportSubmitting, page, pageSize, searchValue, selectedOrderIds, selectedTimeOption, showSnackbar, visibleOrders]);
 
   const columns = useMemo(
     () =>
@@ -771,8 +637,6 @@ export const useOrderDataPage = (permissions: OrderDataPagePermissions = {}) => 
     handleOpenAdvancedFilterDialog,
     showStubNotification,
     handleExportOrders,
-    handleExportOrderCustomerFbo,
-    handleExportOrderFastFbo,
     orderActionMenuAnchor,
     handleCloseOrderActionMenu,
     cloneConfirmOrder,

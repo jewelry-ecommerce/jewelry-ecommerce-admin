@@ -254,7 +254,7 @@ export const useOrderDetailPage = () => {
   const handleBackToList = useCallback(() => {
     const fromPage = (location.state as { fromPage?: string } | null)?.fromPage;
     // Chỉ quay về các trang nguồn đã biết — tránh navigate tới path tuỳ ý từ state.
-    const allowedBackPages: string[] = [ROUTE_PATH.SHIPPING, ROUTE_PATH.EXCHANGE, ROUTE_PATH.REFUND_PROPOSAL];
+    const allowedBackPages: string[] = [ROUTE_PATH.EXCHANGE, ROUTE_PATH.REFUND_PROPOSAL];
     if (fromPage && allowedBackPages.includes(fromPage)) {
       navigate(fromPage);
       return;

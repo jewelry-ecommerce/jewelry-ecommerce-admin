@@ -98,7 +98,6 @@ export const ROUTE_PATH = {
   /** Phân quyền trang theo user — chỉ ROOT. */
   USER_PAGE_PERMISSIONS: "/settings/user-permissions",
 
-  SHIPPING: "/shipping",
   EXCHANGE: "/exchange",
   REFUND_PROPOSAL: "/order/refund-proposals",
   PRE_ORDER_CAMPAIGN: "/order/pre-order-campaigns",

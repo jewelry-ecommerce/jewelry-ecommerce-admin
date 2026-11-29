@@ -38,10 +38,27 @@ export const putUserPagePermissions = (userId: string | number, items: PagePermi
 export type AdminUserCreatePayload = {
   fullName: string;
   phone: string;
-  email?: string;
+  email: string;
   password: string;
   roles: string[];
+  /** Active=true / Inactive=false */
+  enabled?: boolean;
+};
+
+export type AdminUserUpdatePayload = {
+  fullName?: string;
+  email?: string;
+  enabled?: boolean;
 };
 
 export const createAccessUser = (payload: AdminUserCreatePayload) =>
   backendRequest<AdminAccessUser>('admin/users', 'POST', payload);
+
+export const updateAccessUser = (userId: string | number, payload: AdminUserUpdatePayload) =>
+  backendRequest<AdminAccessUser>(`admin/users/${userId}`, 'PATCH', payload);
+
+export const assignAccessUserRoles = (userId: string | number, roles: string[]) =>
+  backendRequest<AdminAccessUser>(`admin/users/${userId}/roles`, 'PUT', { roles });
+
+export const deleteAccessUser = (userId: string | number) =>
+  backendRequest<void>(`admin/users/${userId}`, 'DELETE');

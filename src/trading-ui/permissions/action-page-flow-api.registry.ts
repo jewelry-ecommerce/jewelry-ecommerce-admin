@@ -85,15 +85,6 @@ export const ORDER_INVOICE_EXPORT_FLOW_API_CODES = [
   'api_ie_job_status',
 ] as const;
 
-/** Export vận đơn — IE job + resolve topic (shipping-worker). */
-export const SHIPMENT_EXPORT_FLOW_API_CODES = [
-  'api_shipment_export',
-  'api_importexport_get_worker_queue_profiles',
-  'api_importexport_get_topic_configs',
-  'api_importexport_post_topic_configs',
-  'api_ie_job_status',
-] as const;
-
 /** Form đổi trả — màn returns-exchanges. Sync GHN gắn riêng `order.returns.sync_shipment`. */
 export const ORDER_RETURN_FORM_FLOW_API_CODES = [
   'api_order_return_create',
@@ -369,7 +360,6 @@ export const WAREHOUSE_PURCHASE_ORDER_FLOW_API_CODES = [
   ...WAREHOUSE_PDA_PUTAWAY_FLOW_API_CODES,
   'api_ie_topic_configs',
   'api_product_import',
-  'api_order_import',
 ] as const;
 
 export const WAREHOUSE_CYCLE_COUNT_FLOW_API_CODES = [
@@ -512,7 +502,6 @@ export const PERMISSION_ROLES_FLOW_API_CODES = [
   'api_product_import',
   'api_ie_job_status',
   'api_ie_jobs_list',
-  'api_order_import',
   'api_employee_register',
   'api_employee_update',
   'api_employee_reset_password',
@@ -536,7 +525,6 @@ export const PERMISSION_USER_ACCESS_FLOW_API_CODES = [
   'api_ie_jobs_list',
   'api_ie_job_status',
   'api_product_import',
-  'api_order_import',
 ] as const;
 
 export const LOYALTY_MEMBERSHIP_FLOW_API_CODES = ['api_loyalty_tier_list', 'api_loyalty_tier_create', 'api_loyalty_tier_update', 'api_loyalty_tier_delete', 'api_loyalty_tier_activities'] as const;
@@ -594,7 +582,6 @@ export const TAB_DEFAULT_FLOW_API_CODES: Readonly<Record<string, readonly string
     'api_pre_order_order_move_awaiting_payment',
   ],
   'order.returns': ORDER_RETURN_FORM_FLOW_API_CODES,
-  'order.shipping': ['api_shipment_list', 'api_shipment_export'],
   'loyalty.membership': LOYALTY_MEMBERSHIP_FLOW_API_CODES,
   'loyalty.points': ['api_loyalty_point_config_update', 'api_loyalty_point_config_activities', 'api_loyalty_tier_list'],
   'promotion.dashboard': ['api_promotion_campaign_overview'],
@@ -670,7 +657,6 @@ export const ACTION_FLOW_API_SUPPLEMENTS: Readonly<Record<string, readonly strin
   'order.list.recall': ['api_order_recall', 'api_order_detail'],
   'order.refunds.view_history': ['api_oms_get_refund_proposals_audit_logs', 'api_refund_proposal_detail'],
   'order.returns.view_history': ['api_oms_get_order_returns_audit_logs', 'api_oms_get_orders_audit_logs', 'api_order_return_detail'],
-  'order.shipping.view_history': ['api_oms_get_orders_audit_logs', 'api_shipment_list'],
   'order.returns.view': ['api_order_return_list'],
   'order.returns.filter': ['api_order_return_list'],
   'order.returns.export': ORDER_RETURN_EXPORT_FLOW_API_CODES,
@@ -722,8 +708,6 @@ export const ACTION_FLOW_API_SUPPLEMENTS: Readonly<Record<string, readonly strin
   'order.pre_order_orders.filter_time': ['api_pre_order_order_list'],
   'order.pre_order_orders.copy_pre_order_code': ['api_pre_order_order_list'],
   'order.pre_order_orders.export': ['api_pre_order_order_list'],
-  'order.shipping.view': ['api_shipment_list'],
-  'order.shipping.export': SHIPMENT_EXPORT_FLOW_API_CODES,
   'order.invoice.view': ['api_invoice_list', 'api_invoice_detail'],
   'order.invoice.open_detail': ['api_invoice_detail', 'api_invoice_list'],
   'order.invoice.export': ORDER_INVOICE_EXPORT_FLOW_API_CODES,

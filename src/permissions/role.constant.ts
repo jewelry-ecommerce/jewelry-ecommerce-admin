@@ -35,17 +35,45 @@ const EDIT_ACTIONS = WRITE_ACTIONS.filter((action) => !DELETE_ACTIONS.includes(a
 export const ROLE_PERMISSIONS: Record<AdminRoleCode, RolePermissionGrant> = {
   ROOT: { menuCodes: "*", tabCodes: "*", actionCodes: "*", apiCodes: "*" },
   ADMIN: { menuCodes: "*", tabCodes: "*", actionCodes: "*", apiCodes: "*" },
+  PIM_MANAGER: { menuCodes: ["product"], tabCodes: "*", actionCodes: "*", apiCodes: "*" },
+  CMS_MANAGER: { menuCodes: ["content"], tabCodes: "*", actionCodes: "*", apiCodes: "*" },
+  PROMOTION_MANAGER: { menuCodes: ["promotion"], tabCodes: "*", actionCodes: "*", apiCodes: "*" },
+  OMS_MANAGER: { menuCodes: ["dashboard", "order"], tabCodes: "*", actionCodes: "*", apiCodes: "*" },
+  WMS_MANAGER: { menuCodes: ["inventory"], tabCodes: "*", actionCodes: "*", apiCodes: "*" },
+  CS_MANAGER: { menuCodes: ["customer_request"], tabCodes: "*", actionCodes: "*", apiCodes: "*" },
+  /** Legacy — giữ menu cũ cho tài khoản chưa migrate. */
   CATALOG_MANAGER: { menuCodes: ["dashboard", "product", "content", "promotion"], tabCodes: "*", actionCodes: "*", apiCodes: "*" },
   ORDER_MANAGER: { menuCodes: ["dashboard", "order", "inventory", "customer_request"], tabCodes: "*", actionCodes: "*", apiCodes: "*" },
   VIEWER: { menuCodes: "*", tabCodes: "*", actionCodes: [], apiCodes: "*" },
 };
 
 export const ROLE_LABELS: Record<AdminRoleCode, string> = {
-  ROOT: "Root",
-  ADMIN: "Administrator",
-  CATALOG_MANAGER: "Catalog manager",
-  ORDER_MANAGER: "Order manager",
-  VIEWER: "Viewer (read-only)",
+  ROOT: "Quản trị hệ thống",
+  ADMIN: "Quản trị viên vận hành",
+  PIM_MANAGER: "Quản lý sản phẩm (PIM)",
+  CMS_MANAGER: "Quản lý nội dung (CMS)",
+  PROMOTION_MANAGER: "Quản lý khuyến mãi",
+  OMS_MANAGER: "Quản lý đơn hàng (OMS)",
+  WMS_MANAGER: "Quản lý kho (WMS)",
+  CS_MANAGER: "Chăm sóc khách hàng (CS)",
+  CATALOG_MANAGER: "Quản lý danh mục (cũ)",
+  ORDER_MANAGER: "Quản lý đơn hàng (cũ)",
+  VIEWER: "Chỉ xem",
+};
+
+/** Gộp menu theo nhiều role domain trên cùng 1 user. */
+export const mergeRolePermissions = (roles: readonly AdminRoleCode[]): RolePermissionGrant | null => {
+  if (roles.includes("ROOT")) return ROLE_PERMISSIONS.ROOT;
+  if (roles.includes("ADMIN")) return ROLE_PERMISSIONS.ADMIN;
+  const menuCodes = new Set<string>();
+  for (const role of roles) {
+    const grant = ROLE_PERMISSIONS[role];
+    if (!grant) continue;
+    if (grant.menuCodes === "*") return ROLE_PERMISSIONS.ADMIN;
+    for (const menu of grant.menuCodes) menuCodes.add(menu);
+  }
+  if (menuCodes.size === 0) return null;
+  return { menuCodes: [...menuCodes], tabCodes: "*", actionCodes: "*", apiCodes: "*" };
 };
 
 export const buildTabKey = (menuCode: string, tabCode: string): string => `${menuCode}.${tabCode}`;

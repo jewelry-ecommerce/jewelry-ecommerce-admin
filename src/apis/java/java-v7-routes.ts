@@ -13,6 +13,7 @@ const JAVA_V7_ROUTES: readonly JavaRoute[] = [
   { source: /^order\/orders\/audit-logs$/, target: 'admin/orders/audit-logs', methods: ['GET'] },
   { source: /^order\/orders\/pricing-context\/quote$/, target: 'admin/orders/pricing-context/quote', methods: ['POST'] },
   { source: /^order\/orders\/(\d+|DH[\w-]+)\/notes$/, target: 'admin/orders/$1/notes', methods: ['GET', 'POST'] },
+  { source: /^iam\/location\/provinces(?=\/|$)/, target: 'storefront/location/provinces', methods: ['GET'] },
 ];
 
 export function resolveJavaV7Route(path: string, method: string): string | undefined {

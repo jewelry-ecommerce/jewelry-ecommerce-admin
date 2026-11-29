@@ -1,5 +1,18 @@
 /** Roles available in the mock/Java RBAC model. */
-export type AdminRoleCode = "ROOT" | "ADMIN" | "CATALOG_MANAGER" | "ORDER_MANAGER" | "VIEWER";
+export type AdminRoleCode =
+  | "ROOT"
+  | "ADMIN"
+  | "PIM_MANAGER"
+  | "CMS_MANAGER"
+  | "PROMOTION_MANAGER"
+  | "OMS_MANAGER"
+  | "WMS_MANAGER"
+  | "CS_MANAGER"
+  /** @deprecated Legacy — vẫn nhận session cũ. */
+  | "CATALOG_MANAGER"
+  /** @deprecated Legacy — vẫn nhận session cũ. */
+  | "ORDER_MANAGER"
+  | "VIEWER";
 
 export type PagePermissionGrant = {
   pageCode: string;

@@ -72,11 +72,6 @@ export const DASHBOARD_SIDEBAR_NAV: DashboardSidebarNavGroup[] = [
         "tabCode": "list"
       },
       {
-        "title": "Vận chuyển & Giao nhận",
-        "path": ROUTE_PATH.SHIPPING,
-        "tabCode": "shipping"
-      },
-      {
         "title": "Đổi trả & hoàn tiền",
         "path": ROUTE_PATH.EXCHANGE,
         "tabCode": "returns",

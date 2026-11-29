@@ -70,7 +70,6 @@ export const DASHBOARD_SIDEBAR_NAV: DashboardSidebarNavGroup[] = [
     items: [
       { title: 'Tổng quan', path: ROUTE_PATH.HOME, tabCode: 'overview', menuCode: 'dashboard' },
       { title: 'Danh sách đơn hàng', path: ROUTE_PATH.ORDER, tabCode: 'list' },
-      { title: 'Vận chuyển & Giao nhận', path: ROUTE_PATH.SHIPPING, tabCode: 'shipping' },
       {
         title: 'Đổi trả & hoàn tiền',
         path: ROUTE_PATH.EXCHANGE,

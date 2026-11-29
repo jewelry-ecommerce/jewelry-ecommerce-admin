@@ -19,7 +19,6 @@ const RULES: RoutePermissionRule[] = [
   { pattern: ROUTE_PATH.ORDER_CREATE, permission: { menu: 'order', tab: 'list', action: 'create' } },
   { pattern: ROUTE_PATH.ORDER_EDIT, permission: { menu: 'order', tab: 'list', action: 'edit' } },
   { pattern: ROUTE_PATH.ORDER_CLONE, permission: { menu: 'order', tab: 'list', action: 'create' } },
-  { pattern: ROUTE_PATH.SHIPPING, permission: { menu: 'order', tab: 'shipping', action: 'view' } },
   { pattern: ROUTE_PATH.EXCHANGE, permission: { menu: 'order', tab: 'returns', action: 'view' } },
   { pattern: ROUTE_PATH.REFUND_PROPOSAL, permission: { menu: 'order', tab: 'refunds', action: 'view' } },
   { pattern: ROUTE_PATH.REFUND_PROPOSAL_DETAIL, permission: { menu: 'order', tab: 'refunds', action: 'open_detail' } },

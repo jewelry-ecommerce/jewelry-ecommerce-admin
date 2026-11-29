@@ -41,6 +41,8 @@ const routes = [
   ['POST', 'order/admin/order-returns/commit', 'admin/order-returns/commit'],
   ['PUT', 'order/order-returns/8/approve', 'admin/order-returns/8/approve'],
   ['PUT', 'order/order-returns/8/reject', 'admin/order-returns/8/reject'],
+  ['GET', 'iam/location/provinces', 'storefront/location/provinces'],
+  ['GET', 'iam/location/provinces/202/wards', 'storefront/location/provinces/202/wards'],
 ] as const;
 test.each(routes)('%s %s maps to the v7 controller', (method, source, target) => {
   expect(resolveJavaV7Route(source, method)).toBe(target);

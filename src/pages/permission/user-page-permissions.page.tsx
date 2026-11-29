@@ -1,3 +1,4 @@
+import { AddRounded, Visibility, VisibilityOff } from "@mui/icons-material";
 import {
   Box,
   Checkbox,
@@ -5,302 +6,598 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
+  FormControlLabel,
+  FormGroup,
+  FormHelperText,
+  IconButton,
+  InputAdornment,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
-import { useCallback, useMemo, useState } from "react";
+import { Edit02, Trash01 } from "@untitledui/icons";
+import { Fragment, useCallback, useMemo, useState } from "react";
+import { Navigate } from "react-router-dom";
 import useSWR from "swr";
 
 import {
+  assignAccessUserRoles,
   createAccessUser,
-  getUserPagePermissions,
+  deleteAccessUser,
   listAccessUsers,
-  listPermissionPages,
-  putUserPagePermissions,
+  updateAccessUser,
   type AdminAccessUser,
-  type PermissionPageCatalogItem,
 } from "@/apis/java/java-page-permission.api";
-import type { PagePermissionGrant } from "@/apis/auth/auth.interface";
-import { CustomButton } from "@/trading-ui/components/button";
-import { LoadingComponent } from "@/trading-ui/components/loading/loading.component";
-import { TYPOGRAPHY_STYLES } from "@/trading-ui/common/constant/typography.constant";
+import { TagCommonComponent } from "@/trading-ui/components/tag";
+import { HighlightStatusToggle } from "@/trading-ui/components/switch/highlight-status-toggle.component";
+import { CustomButton } from "@/components/button/custom-button.component";
+import {
+  DataTable,
+  DataTableContentCard,
+  DataTableFilterCard,
+  DataTablePagination,
+  DataTableToolbar,
+  type DataTableColumn,
+  type DataTableToolbarAction,
+} from "@/components/data-table";
+import { DialogConfirmComponent } from "@/components/dialog/dialog-confirm.component";
+import { EmptyComponent } from "@/components/empty/empty.component";
+import { LoadingComponent } from "@/components/loading/loading.component";
+import { TooltipOnHoverComponent } from "@/components/tooltip/tooltip-on-hover.component";
+import { WrapperComponent } from "@/components/wrapper/wrapper.component";
+import { TYPOGRAPHY_STYLES } from "@/common/constant/typography.constant";
 import { SnackbarType, useSnackbar } from "@/hooks/use-snackbar.hook";
-import { getErrorMessage } from "@/trading-ui/common/utils";
+import { ROLE_LABELS } from "@/permissions/role.constant";
 import { useAppSelector } from "@/redux/store.redux";
-import { Navigate } from "react-router-dom";
 import { ROUTE_PATH } from "@/router/route.path";
+import { STYLE } from "@/theme/design-tokens";
+import { getErrorMessage } from "@/trading-ui/common/utils";
 
-const emptyGrant = (pageCode: string): PagePermissionGrant => ({ pageCode, view: false, edit: false, delete: false });
-
-const buildDraftFromServer = (
-  pages: PermissionPageCatalogItem[],
-  grants: PagePermissionGrant[] | undefined,
-): Record<string, PagePermissionGrant> => {
-  const next: Record<string, PagePermissionGrant> = {};
-  for (const page of pages) next[page.code] = emptyGrant(page.code);
-  for (const grant of grants ?? []) {
-    next[grant.pageCode] = {
-      pageCode: grant.pageCode,
-      view: Boolean(grant.view),
-      edit: Boolean(grant.edit),
-      delete: Boolean(grant.delete),
-    };
-  }
-  return next;
+type AssignableRole = {
+  value: string;
+  label: string;
+  description: string;
+  rootOnly?: boolean;
 };
+
+const ASSIGNABLE_ROLES: AssignableRole[] = [
+  {
+    value: "ADMIN",
+    label: ROLE_LABELS.ADMIN,
+    description: "Toàn quyền nghiệp vụ; được tạo user và gán module.",
+    rootOnly: true,
+  },
+  {
+    value: "PIM_MANAGER",
+    label: ROLE_LABELS.PIM_MANAGER,
+    description: "Sản phẩm, danh mục, thuộc tính, đánh giá.",
+  },
+  {
+    value: "CMS_MANAGER",
+    label: ROLE_LABELS.CMS_MANAGER,
+    description: "Trang nội dung, điều hướng, banner, badge.",
+  },
+  {
+    value: "PROMOTION_MANAGER",
+    label: ROLE_LABELS.PROMOTION_MANAGER,
+    description: "Chiến dịch khuyến mãi, voucher.",
+  },
+  {
+    value: "OMS_MANAGER",
+    label: ROLE_LABELS.OMS_MANAGER,
+    description: "Đơn hàng, đổi trả, khách hàng, dashboard.",
+  },
+  {
+    value: "WMS_MANAGER",
+    label: ROLE_LABELS.WMS_MANAGER,
+    description: "Tồn kho, điều chỉnh, lịch sử xuất nhập.",
+  },
+  {
+    value: "CS_MANAGER",
+    label: ROLE_LABELS.CS_MANAGER,
+    description: "Yêu cầu khách: có hàng lại, hỗ trợ đơn, newsletter.",
+  },
+];
+
+const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
+
+const roleLabel = (role: string): string =>
+  (ROLE_LABELS as Record<string, string>)[role] ?? ASSIGNABLE_ROLES.find((item) => item.value === role)?.label ?? role;
+
+const formatUserRoles = (roles: string[] | undefined): string =>
+  (roles ?? [])
+    .filter((role) => role !== "ROOT")
+    .map(roleLabel)
+    .join(", ") || "—";
+
+type AccountStatus = "Active" | "Inactive";
+
+const statusFromEnabled = (enabled: boolean): AccountStatus => (enabled ? "Active" : "Inactive");
+const enabledFromStatus = (status: AccountStatus): boolean => status === "Active";
+
+const emptyCreateForm = () => ({
+  fullName: "",
+  phone: "",
+  email: "",
+  password: "",
+  roles: [] as string[],
+  status: "Active" as AccountStatus,
+});
 
 const UserPagePermissionsPage = () => {
   const { showSnackbar } = useSnackbar();
   const me = useAppSelector((state) => state.auth.user);
   const isRoot = Boolean(me?.root || me?.roles?.includes("ROOT"));
+  const isAdmin = Boolean(me?.roles?.includes("ADMIN"));
+  const canManageUsers = isRoot || isAdmin;
 
-  const pagesSwr = useSWR(isRoot ? "admin/permission-pages" : null, listPermissionPages);
-  const usersSwr = useSWR(isRoot ? "admin/users" : null, listAccessUsers);
+  const usersSwr = useSWR(canManageUsers ? "admin/users" : null, listAccessUsers, { revalidateOnFocus: false });
 
-  const staffUsers = useMemo(
-    () =>
-      (usersSwr.data ?? []).filter((user) => {
+  const assignableRoles = useMemo(
+    () => ASSIGNABLE_ROLES.filter((role) => (role.rootOnly ? isRoot : true)),
+    [isRoot],
+  );
+
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createForm, setCreateForm] = useState(emptyCreateForm);
+  const [creating, setCreating] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const [editUser, setEditUser] = useState<AdminAccessUser | null>(null);
+  const [editRoles, setEditRoles] = useState<string[]>([]);
+  const [editStatus, setEditStatus] = useState<AccountStatus>("Active");
+  const [savingRoles, setSavingRoles] = useState(false);
+
+  const [deleteUser, setDeleteUser] = useState<AdminAccessUser | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const canManageTarget = useCallback(
+    (user: AdminAccessUser): boolean => {
+      const roles = user.roles ?? [];
+      if (roles.includes("ROOT")) return false;
+      if (String(user.id) === me?.id) return false;
+      if (roles.includes("ADMIN") && !isRoot) return false;
+      return true;
+    },
+    [isRoot, me?.id],
+  );
+
+  const staffUsers = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
+    return (usersSwr.data ?? [])
+      .filter((user) => {
         const roles = user.roles ?? [];
         if (roles.includes("ROOT")) return false;
-        return roles.some((role) => role === "ADMIN" || role === "CATALOG_MANAGER" || role === "ORDER_MANAGER");
-      }),
-    [usersSwr.data],
-  );
-
-  const [pickedUserId, setPickedUserId] = useState<string | null>(null);
-  const selectedUserId = pickedUserId ?? (staffUsers[0] ? String(staffUsers[0].id) : "");
-
-  const [localDraft, setLocalDraft] = useState<Record<string, PagePermissionGrant> | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [createOpen, setCreateOpen] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const [createForm, setCreateForm] = useState({
-    fullName: "",
-    phone: "",
-    email: "",
-    password: "",
-    role: "CATALOG_MANAGER",
-  });
-
-  const grantsSwr = useSWR(
-    isRoot && selectedUserId ? `admin/users/${selectedUserId}/page-permissions` : null,
-    () => getUserPagePermissions(selectedUserId),
-  );
-
-  const serverDraft = useMemo(
-    () => buildDraftFromServer(pagesSwr.data ?? [], grantsSwr.data),
-    [grantsSwr.data, pagesSwr.data],
-  );
-  const draft = localDraft ?? serverDraft;
-
-  const selectUser = useCallback((userId: string) => {
-    setPickedUserId(userId);
-    setLocalDraft(null);
-  }, []);
-
-  const patchGrant = useCallback(
-    (pageCode: string, key: "view" | "edit" | "delete", value: boolean) => {
-      setLocalDraft((prev) => {
-        const base = prev ?? serverDraft;
-        const current = base[pageCode] ?? emptyGrant(pageCode);
-        const next = { ...current, [key]: value };
-        if (key === "edit" && value) next.view = true;
-        if (key === "delete" && value) next.view = true;
-        if (key === "view" && !value) {
-          next.edit = false;
-          next.delete = false;
+        if (!roles.some((role) => role === "ADMIN" || ASSIGNABLE_ROLES.some((item) => item.value === role))) {
+          return false;
         }
-        return { ...base, [pageCode]: next };
-      });
-    },
-    [serverDraft],
+        if (!keyword) return true;
+        const haystack = `${user.fullName} ${user.phone} ${user.email ?? ""} ${formatUserRoles(roles)}`.toLowerCase();
+        return haystack.includes(keyword);
+      })
+      .sort((a, b) => a.id - b.id);
+  }, [search, usersSwr.data]);
+
+  const pagedRows = useMemo(() => {
+    const start = (page - 1) * pageSize;
+    return staffUsers.slice(start, start + pageSize);
+  }, [page, pageSize, staffUsers]);
+
+  const toggleRole = (roles: string[], value: string, checked: boolean): string[] => {
+    if (checked) return roles.includes(value) ? roles : [...roles, value];
+    return roles.filter((role) => role !== value);
+  };
+
+  const toolbarActions = useMemo<DataTableToolbarAction[]>(
+    () => [
+      {
+        key: "add",
+        label: "Tạo tài khoản",
+        variant: "primary",
+        icon: <AddRounded sx={{ fontSize: 18 }} />,
+        onClick: () => {
+          setCreateForm(emptyCreateForm());
+          setShowPassword(false);
+          setCreateOpen(true);
+        },
+      },
+    ],
+    [],
   );
 
-  const handleSave = useCallback(async () => {
-    if (!selectedUserId) return;
-    setSaving(true);
-    try {
-      const items = Object.values(draft).filter((item) => item.view || item.edit || item.delete);
-      await putUserPagePermissions(selectedUserId, items);
-      showSnackbar({ message: "Đã lưu phân quyền trang.", type: SnackbarType.SUCCESS });
-      setLocalDraft(null);
-      await grantsSwr.mutate();
-    } catch (error) {
-      showSnackbar({ message: getErrorMessage(error), type: SnackbarType.ERROR });
-    } finally {
-      setSaving(false);
+  const columns = useMemo<DataTableColumn<AdminAccessUser>[]>(
+    () => [
+      {
+        id: "fullName",
+        label: "Họ tên",
+        minWidth: 180,
+        renderCell: (row) => (
+          <Typography sx={{ ...TYPOGRAPHY_STYLES.base.medium, color: "#111827" }}>{row.fullName}</Typography>
+        ),
+      },
+      {
+        id: "phone",
+        label: "Số điện thoại",
+        width: 140,
+        renderCell: (row) => (
+          <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.regular, color: "#374151" }}>{row.phone}</Typography>
+        ),
+      },
+      {
+        id: "email",
+        label: "Email",
+        minWidth: 200,
+        renderCell: (row) => (
+          <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.regular, color: "#374151" }}>{row.email || "—"}</Typography>
+        ),
+      },
+      {
+        id: "roles",
+        label: "Quyền / module",
+        minWidth: 260,
+        renderCell: (row) => (
+          <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.regular, color: "#111827" }}>{formatUserRoles(row.roles)}</Typography>
+        ),
+      },
+      {
+        id: "status",
+        label: "Trạng thái",
+        width: 120,
+        renderCell: (row) => (
+          <TagCommonComponent border content={row.enabled ? "Active" : "Inactive"} />
+        ),
+      },
+      {
+        id: "actions",
+        label: "",
+        width: 110,
+        align: "center",
+        sticky: "right",
+        renderCell: (row) => {
+          const manageable = canManageTarget(row);
+          return (
+            <Stack direction="row" alignItems="center" justifyContent="center" sx={{ gap: 1.5 }}>
+              <TooltipOnHoverComponent content={manageable ? "Sửa quyền" : "Không thể sửa"}>
+                <span>
+                  <IconButton
+                    size="small"
+                    disabled={!manageable}
+                    onClick={() => {
+                      setEditUser(row);
+                      setEditRoles((row.roles ?? []).filter((role) => role !== "ROOT"));
+                      setEditStatus(statusFromEnabled(row.enabled));
+                    }}
+                    sx={{ color: "#374151" }}
+                  >
+                    <Edit02 size={18} />
+                  </IconButton>
+                </span>
+              </TooltipOnHoverComponent>
+              <TooltipOnHoverComponent content={manageable ? "Xóa tài khoản" : "Không thể xóa"}>
+                <span>
+                  <IconButton
+                    size="small"
+                    disabled={!manageable}
+                    onClick={() => setDeleteUser(row)}
+                    sx={{ color: "#374151" }}
+                  >
+                    <Trash01 size={18} />
+                  </IconButton>
+                </span>
+              </TooltipOnHoverComponent>
+            </Stack>
+          );
+        },
+      },
+    ],
+    [canManageTarget],
+  );
+
+  const closeCreate = () => {
+    if (creating) return;
+    setCreateOpen(false);
+    setShowPassword(false);
+  };
+
+  const handleCreate = async () => {
+    const fullName = createForm.fullName.trim();
+    const phone = createForm.phone.trim();
+    const email = createForm.email.trim();
+    if (!fullName) {
+      showSnackbar({ type: SnackbarType.WARNING, message: "Vui lòng nhập họ tên." });
+      return;
     }
-  }, [draft, grantsSwr, selectedUserId, showSnackbar]);
+    if (!phone) {
+      showSnackbar({ type: SnackbarType.WARNING, message: "Vui lòng nhập số điện thoại." });
+      return;
+    }
+    if (!email) {
+      showSnackbar({ type: SnackbarType.WARNING, message: "Vui lòng nhập email." });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showSnackbar({ type: SnackbarType.WARNING, message: "Email không hợp lệ." });
+      return;
+    }
+    if (createForm.password.length < 8) {
+      showSnackbar({ type: SnackbarType.WARNING, message: "Mật khẩu phải có ít nhất 8 ký tự." });
+      return;
+    }
+    if (createForm.roles.length === 0) {
+      showSnackbar({ type: SnackbarType.WARNING, message: "Phải chọn ít nhất 1 quyền/module." });
+      return;
+    }
 
-  if (!isRoot) return <Navigate to={ROUTE_PATH.NO_ACCESS} replace />;
-  if (pagesSwr.isLoading || usersSwr.isLoading) return <LoadingComponent />;
+    setCreating(true);
+    try {
+      await createAccessUser({
+        fullName,
+        phone,
+        email,
+        password: createForm.password,
+        roles: createForm.roles,
+        enabled: enabledFromStatus(createForm.status),
+      });
+      showSnackbar({ type: SnackbarType.SUCCESS, message: "Đã tạo tài khoản." });
+      setCreateOpen(false);
+      setCreateForm(emptyCreateForm());
+      await usersSwr.mutate();
+    } catch (error) {
+      showSnackbar({ type: SnackbarType.ERROR, message: getErrorMessage(error) });
+    } finally {
+      setCreating(false);
+    }
+  };
 
-  const pages: PermissionPageCatalogItem[] = pagesSwr.data ?? [];
-  const selectedUser: AdminAccessUser | undefined = staffUsers.find((user) => String(user.id) === selectedUserId);
+  const handleSaveRoles = async () => {
+    if (!editUser) return;
+    if (editRoles.length === 0) {
+      showSnackbar({ type: SnackbarType.WARNING, message: "Phải chọn ít nhất 1 quyền/module." });
+      return;
+    }
+    setSavingRoles(true);
+    try {
+      await Promise.all([
+        assignAccessUserRoles(editUser.id, editRoles),
+        updateAccessUser(editUser.id, { enabled: enabledFromStatus(editStatus) }),
+      ]);
+      showSnackbar({ type: SnackbarType.SUCCESS, message: "Đã cập nhật quyền và trạng thái." });
+      setEditUser(null);
+      await usersSwr.mutate();
+    } catch (error) {
+      showSnackbar({ type: SnackbarType.ERROR, message: getErrorMessage(error) });
+    } finally {
+      setSavingRoles(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteUser) return;
+    setDeleting(true);
+    try {
+      await deleteAccessUser(deleteUser.id);
+      showSnackbar({ type: SnackbarType.SUCCESS, message: "Đã xóa tài khoản." });
+      setDeleteUser(null);
+      await usersSwr.mutate();
+    } catch (error) {
+      showSnackbar({ type: SnackbarType.ERROR, message: getErrorMessage(error) });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const renderStatusToggle = (value: AccountStatus, onChange: (next: AccountStatus) => void, disabled?: boolean) => (
+    <HighlightStatusToggle
+      label="Trạng thái tài khoản"
+      checked={enabledFromStatus(value)}
+      disabled={disabled}
+      activeLabel="Active"
+      inactiveLabel="Inactive"
+      onCheckedChange={(checked) => onChange(checked ? "Active" : "Inactive")}
+    />
+  );
+
+  const renderRolePicker = (selected: string[], onChange: (next: string[]) => void, disabled?: boolean) => (
+    <Box sx={{ border: "1px solid #E5E7EB", borderRadius: 2, p: 1.5 }}>
+      <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.semiBold, mb: 1, color: "#101828" }}>
+        Quyền / module <Typography component="span" color="error">*</Typography>
+      </Typography>
+      <FormGroup>
+        {assignableRoles.map((role) => (
+          <FormControlLabel
+            key={role.value}
+            control={
+              <Checkbox
+                checked={selected.includes(role.value)}
+                disabled={disabled}
+                onChange={(_, checked) => onChange(toggleRole(selected, role.value, checked))}
+              />
+            }
+            label={
+              <Box>
+                <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.medium, color: "#111827" }}>{role.label}</Typography>
+                <Typography sx={{ ...TYPOGRAPHY_STYLES.xs.regular, color: "#667085" }}>{role.description}</Typography>
+              </Box>
+            }
+            sx={{ alignItems: "flex-start", mb: 0.5 }}
+          />
+        ))}
+      </FormGroup>
+      <FormHelperText sx={{ mx: 0 }}>
+        Có thể chọn nhiều module. Bắt buộc ít nhất 1 quyền.
+        {isRoot ? " ROOT có thể tạo thêm Quản trị viên vận hành." : " Chỉ gán được module nghiệp vụ."}
+      </FormHelperText>
+    </Box>
+  );
+
+  if (!canManageUsers) return <Navigate to={ROUTE_PATH.NO_ACCESS} replace />;
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Stack gap={2}>
-        <Typography sx={{ ...TYPOGRAPHY_STYLES.xl.semibold, color: "#101828" }}>Phân quyền người dùng</Typography>
-        <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.regular, color: "#667085" }}>
-          Chỉ tài khoản ROOT dùng màn này. Tạo staff (OTP gửi mail Resend giống client) rồi tick xem / sửa / xóa theo trang.
-        </Typography>
+    <Fragment>
+      <Stack sx={{ height: `calc(100vh - ${STYLE.HEIGHT_HEADER}px)`, boxSizing: "border-box", minHeight: 0 }}>
+        <WrapperComponent
+          label="Phân quyền người dùng"
+          description="Tạo tài khoản, gán một hoặc nhiều module nghiệp vụ, sửa quyền hoặc xóa tài khoản."
+        >
+          <Stack sx={{ flex: 1, minHeight: 0, width: "100%", gap: 2 }}>
+            <DataTableFilterCard>
+              <DataTableToolbar
+                embedded
+                searchValue={search}
+                onSearchChange={(value) => {
+                  setSearch(value);
+                  setPage(1);
+                }}
+                searchPlaceholder="Tìm theo tên, SĐT, email hoặc quyền..."
+                actions={toolbarActions}
+              />
+            </DataTableFilterCard>
 
-        <Stack direction="row" gap={1.5} alignItems="center" flexWrap="wrap">
-          <TextField
-            select
-            label="Tài khoản"
-            value={selectedUserId}
-            onChange={(event) => selectUser(event.target.value)}
-            sx={{ maxWidth: 420, minWidth: 280 }}
-          >
-            {staffUsers.length === 0 ? <MenuItem value="">Chưa có user staff</MenuItem> : null}
-            {staffUsers.map((user) => (
-              <MenuItem key={user.id} value={String(user.id)}>
-                {user.fullName} ({user.phone}) — {(user.roles ?? []).join(", ")}
-              </MenuItem>
-            ))}
-          </TextField>
-          <CustomButton variant="outline" fullWidth={false} onClick={() => setCreateOpen(true)}>
-            Tạo tài khoản
-          </CustomButton>
-        </Stack>
-
-        {selectedUser ? (
-          <Box sx={{ border: "1px solid #E5E7EB", borderRadius: 2, overflow: "hidden" }}>
-            <Stack direction="row" sx={{ bgcolor: "#F9FAFB", px: 2, py: 1.5, borderBottom: "1px solid #E5E7EB" }}>
-              <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.semibold, flex: 1 }}>Trang</Typography>
-              <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.semibold, width: 88, textAlign: "center" }}>Xem</Typography>
-              <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.semibold, width: 88, textAlign: "center" }}>Sửa</Typography>
-              <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.semibold, width: 88, textAlign: "center" }}>Xóa</Typography>
-            </Stack>
-            {pages
-              .filter((page) => page.code !== "permission.access")
-              .map((page) => {
-                const grant = draft[page.code] ?? emptyGrant(page.code);
-                return (
-                  <Stack
-                    key={page.code}
-                    direction="row"
-                    alignItems="center"
-                    sx={{ px: 2, py: 0.5, borderBottom: "1px solid #F2F4F7" }}
-                  >
-                    <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.regular, flex: 1, color: "#101828" }}>{page.label}</Typography>
-                    <Box sx={{ width: 88, display: "flex", justifyContent: "center" }}>
-                      <Checkbox checked={grant.view} onChange={(_, checked) => patchGrant(page.code, "view", checked)} />
-                    </Box>
-                    <Box sx={{ width: 88, display: "flex", justifyContent: "center" }}>
-                      <Checkbox checked={grant.edit} onChange={(_, checked) => patchGrant(page.code, "edit", checked)} />
-                    </Box>
-                    <Box sx={{ width: 88, display: "flex", justifyContent: "center" }}>
-                      <Checkbox checked={grant.delete} onChange={(_, checked) => patchGrant(page.code, "delete", checked)} />
-                    </Box>
-                  </Stack>
-                );
-              })}
-          </Box>
-        ) : null}
-
-        <Stack direction="row" gap={1.5} alignItems="center">
-          <CustomButton
-            variant="primary"
-            fullWidth={false}
-            disabled={!selectedUserId || saving || grantsSwr.isLoading}
-            onClick={() => void handleSave()}
-          >
-            {saving ? "Đang lưu…" : "Lưu phân quyền"}
-          </CustomButton>
-          {grantsSwr.isValidating ? (
-            <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.regular, color: "#667085" }}>Đang tải…</Typography>
-          ) : null}
-        </Stack>
+            {usersSwr.isLoading && !usersSwr.data ? (
+              <LoadingComponent />
+            ) : staffUsers.length === 0 ? (
+              <EmptyComponent title="Chưa có tài khoản nhân viên" description="Bấm Tạo tài khoản để thêm người dùng đầu tiên." />
+            ) : (
+              <Stack sx={{ flex: 1, minHeight: 0, width: "100%" }}>
+                <DataTableContentCard>
+                  <DataTable
+                    columns={columns}
+                    rows={pagedRows}
+                    getRowId={(row) => row.id}
+                    containerSx={{ flex: 1, minHeight: 0, height: "100%" }}
+                  />
+                </DataTableContentCard>
+                <DataTablePagination
+                  page={page}
+                  pageSize={pageSize}
+                  totalItems={staffUsers.length}
+                  pageSizeOptions={[...PAGE_SIZE_OPTIONS]}
+                  itemLabel="tài khoản"
+                  onPageChange={setPage}
+                  onPageSizeChange={(take) => {
+                    setPageSize(take);
+                    setPage(1);
+                  }}
+                />
+              </Stack>
+            )}
+          </Stack>
+        </WrapperComponent>
       </Stack>
 
-      <Dialog open={createOpen} onClose={creating ? undefined : () => setCreateOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle>Tạo tài khoản staff</DialogTitle>
+      <Dialog open={createOpen} onClose={closeCreate} fullWidth maxWidth="sm">
+        <DialogTitle>Tạo tài khoản nhân viên</DialogTitle>
         <DialogContent>
           <Stack gap={2} sx={{ pt: 1 }}>
             <TextField
+              required
               label="Họ tên"
               value={createForm.fullName}
               onChange={(e) => setCreateForm((prev) => ({ ...prev, fullName: e.target.value }))}
               disabled={creating}
             />
             <TextField
+              required
               label="Số điện thoại"
               value={createForm.phone}
               onChange={(e) => setCreateForm((prev) => ({ ...prev, phone: e.target.value }))}
               disabled={creating}
+              helperText="Dùng để đăng nhập hệ thống."
             />
             <TextField
+              required
               label="Email"
+              type="email"
               value={createForm.email}
               onChange={(e) => setCreateForm((prev) => ({ ...prev, email: e.target.value }))}
               disabled={creating}
-              helperText="OTP welcome gửi qua Resend (OTP_FORWARD_EMAIL) giống client."
             />
             <TextField
-              label="Mật khẩu tạm (≥ 8 ký tự)"
-              type="password"
+              required
+              label="Mật khẩu"
+              type={showPassword ? "text" : "password"}
               value={createForm.password}
               onChange={(e) => setCreateForm((prev) => ({ ...prev, password: e.target.value }))}
               disabled={creating}
+              helperText="Tối thiểu 8 ký tự."
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                      edge="end"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      disabled={creating}
+                    >
+                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
             />
-            <TextField
-              select
-              label="Vai trò"
-              value={createForm.role}
-              onChange={(e) => setCreateForm((prev) => ({ ...prev, role: e.target.value }))}
-              disabled={creating}
-            >
-              <MenuItem value="CATALOG_MANAGER">CATALOG_MANAGER</MenuItem>
-              <MenuItem value="ORDER_MANAGER">ORDER_MANAGER</MenuItem>
-              <MenuItem value="ADMIN">ADMIN</MenuItem>
-            </TextField>
+            {renderStatusToggle(
+              createForm.status,
+              (status) => setCreateForm((prev) => ({ ...prev, status })),
+              creating,
+            )}
+            {renderRolePicker(
+              createForm.roles,
+              (roles) => setCreateForm((prev) => ({ ...prev, roles })),
+              creating,
+            )}
           </Stack>
         </DialogContent>
         <DialogActions>
-          <CustomButton variant="outline" fullWidth={false} disabled={creating} onClick={() => setCreateOpen(false)}>
+          <CustomButton variant="outline" fullWidth={false} disabled={creating} onClick={closeCreate}>
             Hủy
           </CustomButton>
-          <CustomButton
-            variant="primary"
-            fullWidth={false}
-            disabled={creating}
-            onClick={() => {
-              void (async () => {
-                setCreating(true);
-                try {
-                  const created = await createAccessUser({
-                    fullName: createForm.fullName.trim(),
-                    phone: createForm.phone.trim(),
-                    email: createForm.email.trim() || undefined,
-                    password: createForm.password,
-                    roles: [createForm.role],
-                  });
-                  showSnackbar({
-                    type: SnackbarType.SUCCESS,
-                    message: "Đã tạo tài khoản. OTP welcome đã gửi mail (nếu cấu hình Resend).",
-                  });
-                  setCreateOpen(false);
-                  setCreateForm({ fullName: "", phone: "", email: "", password: "", role: "CATALOG_MANAGER" });
-                  await usersSwr.mutate();
-                  selectUser(String(created.id));
-                } catch (error) {
-                  showSnackbar({ type: SnackbarType.ERROR, message: getErrorMessage(error) });
-                } finally {
-                  setCreating(false);
-                }
-              })();
-            }}
-          >
-            {creating ? "Đang tạo…" : "Tạo & gửi OTP"}
+          <CustomButton variant="primary" fullWidth={false} disabled={creating} onClick={() => void handleCreate()}>
+            {creating ? "Đang tạo…" : "Tạo tài khoản"}
           </CustomButton>
         </DialogActions>
       </Dialog>
-    </Box>
+
+      <Dialog open={Boolean(editUser)} onClose={() => (!savingRoles ? setEditUser(null) : undefined)} fullWidth maxWidth="sm">
+        <DialogTitle>Sửa quyền — {editUser?.fullName}</DialogTitle>
+        <DialogContent>
+          <Stack gap={2} sx={{ pt: 1 }}>
+            <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.regular, color: "#667085" }}>
+              {editUser?.phone}
+              {editUser?.email ? ` · ${editUser.email}` : ""}
+            </Typography>
+            {renderStatusToggle(editStatus, setEditStatus, savingRoles)}
+            {renderRolePicker(editRoles, setEditRoles, savingRoles)}
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <CustomButton variant="outline" fullWidth={false} disabled={savingRoles} onClick={() => setEditUser(null)}>
+            Hủy
+          </CustomButton>
+          <CustomButton variant="primary" fullWidth={false} disabled={savingRoles} onClick={() => void handleSaveRoles()}>
+            {savingRoles ? "Đang lưu…" : "Lưu quyền"}
+          </CustomButton>
+        </DialogActions>
+      </Dialog>
+
+      <DialogConfirmComponent
+        open={Boolean(deleteUser)}
+        title="Xóa tài khoản?"
+        highlight={{
+          tone: "danger",
+          title: deleteUser ? `${deleteUser.fullName} (${deleteUser.phone})` : "",
+          description: "Tài khoản sẽ bị xoá mềm và không đăng nhập được nữa.",
+        }}
+        cancelLabel="Quay lại"
+        confirmLabel="Xóa"
+        onCancel={() => setDeleteUser(null)}
+        onConfirm={() => void handleDelete()}
+        loading={deleting}
+      />
+    </Fragment>
   );
 };
 

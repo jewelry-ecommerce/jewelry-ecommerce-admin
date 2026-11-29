@@ -1,6 +1,6 @@
-import { AddRounded, FileDownloadOutlined, FileUploadOutlined, FilterListOutlined, KeyboardArrowDownRounded } from '@mui/icons-material';
+import { AddRounded, FileDownloadOutlined, FilterListOutlined, KeyboardArrowDownRounded } from '@mui/icons-material';
 import { LinearProgress, Stack } from '@mui/material';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { STYLE } from '@/trading-ui/adapters/library';
 import { DataTable, DataTableContentCard, DataTableFilterCard, DataTablePagination, DataTableStatusTabs, DataTableToolbar, type DataTableToolbarAction } from '../../components/data-table';
@@ -11,7 +11,6 @@ import { CancelOrderDialog } from './components/cancel-order-dialog';
 import { CancelOrderWithRefundDialog } from '../refund-proposal/components/cancel-order-with-refund-dialog.part';
 import { CloneOrderConfirmDialog } from './components/clone-order-confirm-dialog';
 import { OrderAdvancedFilterDialog } from './components/order-advanced-filter-dialog';
-import { OrderImportDialog } from './components/order-import-dialog/order-import-dialog.component';
 import { ORDER_PAGE_SIZE_OPTIONS } from '../../common/constant/order/order.constants';
 import { shouldShowCancelWithRefund } from './order-detail/order-detail.helpers';
 import type { OrderTimeOptionValue } from './order.types';
@@ -35,7 +34,6 @@ const OrderDataPage = () => {
   const canCancelOrder = hasApiAccess('api_order_cancel');
   const canOpenMoreActions = canCloneOrder || canCreateReturn || canRecallOrder || canCancelOrder;
   const d = useOrderDataPage({ canEditOrder, canViewOrder, canOpenMoreActions, canViewList });
-  const [importDialogOpen, setImportDialogOpen] = useState(false);
 
   const toolbarActions = useMemo<DataTableToolbarAction[]>(() => {
     return [
@@ -60,15 +58,6 @@ const OrderDataPage = () => {
         onClick: d.handleOpenAdvancedFilterDialog,
       },
       {
-        key: 'import',
-        label: 'Import',
-        ...ORDER_LIST_PAGE_SCOPE,
-
-        icon: <FileUploadOutlined sx={{ fontSize: 18 }} />,
-        apiCode: 'api_order_import',
-        onClick: () => setImportDialogOpen(true),
-      },
-      {
         key: 'export',
         label: 'Export',
         ...ORDER_LIST_PAGE_SCOPE,
@@ -83,36 +72,7 @@ const OrderDataPage = () => {
         ],
         onSelectOption: (value) => {
           if (value === 'all' || value === 'current-page' || value === 'selected') {
-            void d.handleExportOrders(value, 'order');
-          }
-        },
-      },
-      {
-        key: 'export-sku',
-        label: 'Export SKU',
-        ...ORDER_LIST_PAGE_SCOPE,
-
-        icon: <FileDownloadOutlined sx={{ fontSize: 18 }} />,
-        endIcon: <KeyboardArrowDownRounded sx={{ fontSize: 18 }} />,
-        apiCode: 'api_order_export',
-        options: [
-          { value: 'all', label: 'Export tất cả' },
-          { value: 'current-page', label: 'Export trang hiện tại' },
-          { value: 'selected', label: 'Export đơn đã chọn' },
-          { value: 'customer-fbo', label: 'Export khách hàng cho FBO' },
-          { value: 'fast-fbo', label: 'Export đơn hàng cho Fast FBO' },
-        ],
-        onSelectOption: (value) => {
-          if (value === 'customer-fbo') {
-            void d.handleExportOrderCustomerFbo();
-            return;
-          }
-          if (value === 'fast-fbo') {
-            void d.handleExportOrderFastFbo();
-            return;
-          }
-          if (value === 'all' || value === 'current-page' || value === 'selected') {
-            void d.handleExportOrders(value, 'sku');
+            void d.handleExportOrders(value);
           }
         },
       },
@@ -142,8 +102,6 @@ const OrderDataPage = () => {
           <OrderAdvancedFilterDialog open={d.isAdvancedFilterDialogOpen} value={d.appliedAdvancedFilters} onClose={d.handleCloseAdvancedFilterDialog} onApply={d.handleApplyAdvancedFilters} />
 
           <OrderTimeCustomRangeDialog open={d.isTimeRangeDialogOpen} initialRange={d.customDateRange} onClose={() => d.setIsTimeRangeDialogOpen(false)} onApply={d.handleApplyTimeRange} />
-
-          <OrderImportDialog open={importDialogOpen} onClose={() => setImportDialogOpen(false)} />
 
           {d.isLoading ? <LinearProgress sx={{ height: 2, backgroundColor: '#F1F5F9', borderRadius: 1 }} /> : null}
 

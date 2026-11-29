@@ -13,19 +13,37 @@ interface JavaUser {
 }
 interface JavaSession { user: JavaUser; accessToken: string; refreshToken: string }
 
-const STAFF = new Set(['ROOT', 'ADMIN', 'CATALOG_MANAGER', 'ORDER_MANAGER', 'ROLE_ROOT', 'ROLE_ADMIN', 'ROLE_CATALOG_MANAGER', 'ROLE_ORDER_MANAGER']);
+const STAFF = new Set([
+  'ROOT', 'ADMIN',
+  'PIM_MANAGER', 'CMS_MANAGER', 'PROMOTION_MANAGER', 'OMS_MANAGER', 'WMS_MANAGER', 'CS_MANAGER',
+  'CATALOG_MANAGER', 'ORDER_MANAGER',
+  'ROLE_ROOT', 'ROLE_ADMIN',
+  'ROLE_PIM_MANAGER', 'ROLE_CMS_MANAGER', 'ROLE_PROMOTION_MANAGER',
+  'ROLE_OMS_MANAGER', 'ROLE_WMS_MANAGER', 'ROLE_CS_MANAGER',
+  'ROLE_CATALOG_MANAGER', 'ROLE_ORDER_MANAGER',
+]);
+
+const KNOWN_ROLES: AdminRoleCode[] = [
+  'ROOT', 'ADMIN',
+  'PIM_MANAGER', 'CMS_MANAGER', 'PROMOTION_MANAGER', 'OMS_MANAGER', 'WMS_MANAGER', 'CS_MANAGER',
+  'CATALOG_MANAGER', 'ORDER_MANAGER', 'VIEWER',
+];
 
 const normalizeRole = (role: string): AdminRoleCode | null => {
-  const code = role.replace(/^ROLE_/, '');
-  if (code === 'ROOT' || code === 'ADMIN' || code === 'CATALOG_MANAGER' || code === 'ORDER_MANAGER' || code === 'VIEWER') return code;
-  return null;
+  const code = role.replace(/^ROLE_/, '') as AdminRoleCode;
+  return KNOWN_ROLES.includes(code) ? code : null;
 };
 
+const ROLE_PRIORITY: AdminRoleCode[] = [
+  'ROOT', 'ADMIN',
+  'PIM_MANAGER', 'CMS_MANAGER', 'PROMOTION_MANAGER', 'OMS_MANAGER', 'WMS_MANAGER', 'CS_MANAGER',
+  'CATALOG_MANAGER', 'ORDER_MANAGER', 'VIEWER',
+];
+
 const pickPrimaryRole = (roles: AdminRoleCode[]): AdminRoleCode => {
-  if (roles.includes('ROOT')) return 'ROOT';
-  if (roles.includes('ADMIN')) return 'ADMIN';
-  if (roles.includes('CATALOG_MANAGER')) return 'CATALOG_MANAGER';
-  if (roles.includes('ORDER_MANAGER')) return 'ORDER_MANAGER';
+  for (const role of ROLE_PRIORITY) {
+    if (roles.includes(role)) return role;
+  }
   return roles[0] ?? 'VIEWER';
 };
 

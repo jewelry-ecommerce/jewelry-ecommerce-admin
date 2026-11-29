@@ -1,6 +1,5 @@
 import { DashboardLayout } from "@/layouts/dashboard.layout";
 import { lazy } from "react";
-const SourceShipping=lazy(()=>import('@/trading-ui/pages/shipping/shipping.page'));
 const SourceRefundList=lazy(()=>import('@/trading-ui/pages/refund-proposal/refund-proposal-list/refund-proposal-list.page'));
 const SourceRefundDetail=lazy(()=>import('@/trading-ui/pages/refund-proposal/refund-proposal-detail/refund-proposal-detail.page'));
 const SourceInvoiceList=lazy(()=>import('@/trading-ui/pages/invoice/invoice-documents-list.page'));
@@ -171,7 +170,6 @@ export const ROUTE: Record<RoutePathKey, AppRoute> = {
   SETTING_LIVE_CHAT: placeholderRoute(ROUTE_PATH.SETTING_LIVE_CHAT),
   USER_PAGE_PERMISSIONS: dashboardRoute(ROUTE_PATH.USER_PAGE_PERMISSIONS, UserPagePermissionsPage),
 
-  SHIPPING: dashboardRoute(ROUTE_PATH.SHIPPING,SourceShipping),
   EXCHANGE: dashboardRoute(ROUTE_PATH.EXCHANGE,SourceExchange),
   REFUND_PROPOSAL: dashboardRoute(ROUTE_PATH.REFUND_PROPOSAL,SourceRefundList),
   PRE_ORDER_CAMPAIGN: dashboardRoute(ROUTE_PATH.PRE_ORDER_CAMPAIGN,SourcePREORDERCAMPAIGN),

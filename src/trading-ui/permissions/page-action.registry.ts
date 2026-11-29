@@ -257,7 +257,6 @@ export const PAGE_ACTION_REGISTRY: Record<string, PageActionRegistryItem[]> = {
     { actionCode: 'view', label: 'Xem danh sách đơn hàng', defaultApiCodes: ['api_order_list'], kind: 'page_access' },
     { actionCode: 'open_detail', label: 'Xem chi tiết đơn hàng', defaultApiCodes: ['api_order_detail'], kind: 'navigation' },
     { actionCode: 'filter', label: 'Mở bộ lọc danh sách đơn hàng', defaultApiCodes: ['api_order_list'], kind: 'filter' },
-    { actionCode: 'import', label: 'Import danh sách đơn hàng', defaultApiCodes: ['api_order_import'] },
     { actionCode: 'export', label: 'Export danh sách đơn hàng', defaultApiCodes: ['api_order_export'], sensitive: true },
     {
       actionCode: 'create',
@@ -368,11 +367,6 @@ export const PAGE_ACTION_REGISTRY: Record<string, PageActionRegistryItem[]> = {
     { actionCode: 'sync_shipment', label: 'Đồng bộ vận đơn GHN đổi trả', defaultApiCodes: ['api_order_shipment_ghn_sync'] },
     { actionCode: 'exchange_add_product', label: 'Thêm sản phẩm đổi', defaultApiCodes: ['api_order_return_create'] },
     { actionCode: 'view_history', label: 'Xem lịch sử thao tác đổi trả', defaultApiCodes: ['api_oms_get_order_returns_audit_logs', 'api_oms_get_orders_audit_logs', 'api_order_return_detail'] },
-  ],
-  'order.shipping': [
-    { actionCode: 'view', label: 'Xem danh sách', defaultApiCodes: ['api_shipment_list'], kind: 'page_access' },
-    { actionCode: 'export', label: 'Export vận đơn', defaultApiCodes: ['api_shipment_export'], sensitive: true },
-    { actionCode: 'view_history', label: 'Xem lịch sử thao tác vận chuyển', defaultApiCodes: ['api_oms_get_orders_audit_logs', 'api_shipment_list'] },
   ],
   'permission.profile': [
     { actionCode: 'view', label: 'Xem hồ sơ cá nhân', defaultApiCodes: ['api_employee_update'], kind: 'page_access' },

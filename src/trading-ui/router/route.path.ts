@@ -8,7 +8,6 @@ export const ROUTE_PATH = {
   ORDER_EDIT: '/order/:orderId/edit',
   /** Sao chép đơn thành đơn mới */
   ORDER_CLONE: '/order/:orderId/clone',
-  SHIPPING: "/shipping",
   EXCHANGE: "/exchange",
   /** Danh sách yêu cầu hoàn tiền (US-10). */
   REFUND_PROPOSAL: "/order/refund-proposals",

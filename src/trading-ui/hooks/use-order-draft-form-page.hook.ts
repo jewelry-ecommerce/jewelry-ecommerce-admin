@@ -416,7 +416,6 @@ export function useOrderDraftFormPage(args: UseOrderDraftFormPageArgs) {
     let cancelled = false;
     void (async () => {
       try {
-        if (isJavaBackend()) return;
         const res = await getProvinceList();
         if (!cancelled) setProvinces(res.list ?? []);
       } catch {
@@ -454,7 +453,7 @@ export function useOrderDraftFormPage(args: UseOrderDraftFormPageArgs) {
         }
 
         const addr = detail.shippingAddressSnapshot;
-        if (!isJavaBackend() && addr?.provinceCode != null) {
+        if (addr?.provinceCode != null) {
           try {
             const wardsRes = await getWardsByProvinceCode(Number(addr.provinceCode));
             if (!cancelled) setWards(wardsRes.list ?? []);
@@ -541,7 +540,7 @@ export function useOrderDraftFormPage(args: UseOrderDraftFormPageArgs) {
   }, [buildPrefillCartLinesFromOrder, cloneFromId, isCloneMode, isEditMode, orderId, setValue, syncCartLinesWithLiveStock]);
 
   useEffect(() => {
-    if (isJavaBackend() || provinceCode === '') {
+    if (provinceCode === '') {
       setWards([]);
       return;
     }
@@ -606,9 +605,9 @@ export function useOrderDraftFormPage(args: UseOrderDraftFormPageArgs) {
       receiverPhone,
       firstName,
       provinceCode,
-      provinceName: isJavaBackend() ? javaProvinceName : provinceName,
+      provinceName: provinceName || javaProvinceName,
       wardCode,
-      wardName: isJavaBackend() ? javaWardName : wardName,
+      wardName: wardName || javaWardName,
       addressLine: toAddressLine,
       couponCodes: quoteCouponCodes,
     });
@@ -985,8 +984,8 @@ export function useOrderDraftFormPage(args: UseOrderDraftFormPageArgs) {
 
   const buildOrderBasePayload = useCallback(
     (v: CreateOrderFormValues, phone: string) => {
-      const selectedProvinceName = isJavaBackend() ? v.provinceName ?? '' : provinceName || provinces.find((p) => p.code === v.provinceCode)?.name || '';
-      const selectedWardName = isJavaBackend() ? v.wardName ?? '' : wardName || wards.find((w) => w.code === v.wardCode)?.name || '';
+      const selectedProvinceName = provinceName || provinces.find((p) => p.code === v.provinceCode)?.name || v.provinceName || '';
+      const selectedWardName = wardName || wards.find((w) => w.code === v.wardCode)?.name || v.wardName || '';
       const selectedService = findShippingService(v.shippingService, shippingServiceOptions);
       return {
         items: buildOrderItemsFromCartLines(cartLines),
