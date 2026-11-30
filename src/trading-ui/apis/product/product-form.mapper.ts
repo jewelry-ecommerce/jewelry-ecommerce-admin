@@ -9,7 +9,7 @@ function formSku(sku:WireFormVariation):ProductSkuUpsertRequestDto {
   return {uuid:String(sku.id),skuCode:sku.skuCode,status:sku.status,medias:(sku.medias??[]).map(media=>media.url),
     attributeValueUuids:sku.attributeValueIds.map(String),sellingPriceAfterTaxMinor:sku.sellingPriceAfterTaxMinor??undefined,
     compareAtPriceAfterTaxMinor:sku.compareAtPriceAfterTaxMinor,costPriceAfterTaxMinor:sku.costPriceAfterTaxMinor,
-    taxRateOverride:sku.skuTaxRateOverride,b2bWholesalePriceAfterTax:sku.b2bWholesalePriceAfterTax??undefined,
+    taxRateOverride:sku.skuTaxRateOverride,
     weight:sku.weight??undefined,length:sku.length??undefined,width:sku.width??undefined,height:sku.height??undefined};
 }
 export function productFormSnapshot(product:WireFormProduct):ProductFormSnapshot {

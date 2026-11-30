@@ -70,11 +70,9 @@ export interface ProductVariation {
   compareAtPriceAfterTaxMinor?: number | null;
   sellingPriceAfterTaxMinor?: number | null;
   costPriceAfterTaxMinor?: number | null;
-  b2bWholesalePriceAfterTax?: number | null;
   compareAtPriceBeforeTaxMinor?: number | null;
   sellingPriceBeforeTaxMinor?: number | null;
   costPriceBeforeTaxMinor?: number | null;
-  b2bWholesalePriceBeforeTax?: number | null;
   slug: string;
   name: string;
   productId: string;

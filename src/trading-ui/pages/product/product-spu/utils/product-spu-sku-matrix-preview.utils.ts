@@ -49,8 +49,6 @@ const leafPrefillFromPreviewNode = (node: SkuMatrixPreviewMatrixNode): Pick<Vari
       compareAtPriceAfterTaxMinor: v.compareAtPriceAfterTaxMinor != null ? String(v.compareAtPriceAfterTaxMinor) : v.price != null ? String(v.price) : '',
       sellingPriceBeforeTaxMinor: v.sellingPriceBeforeTaxMinor != null ? String(v.sellingPriceBeforeTaxMinor) : '',
       sellingPriceAfterTaxMinor: v.sellingPriceAfterTaxMinor != null ? String(v.sellingPriceAfterTaxMinor) : v.salePrice != null ? String(v.salePrice) : '',
-      b2bWholesalePriceBeforeTax: v.b2bWholesalePriceBeforeTax != null ? String(v.b2bWholesalePriceBeforeTax) : '',
-      b2bWholesalePriceAfterTax: v.b2bWholesalePriceAfterTax != null ? String(v.b2bWholesalePriceAfterTax) : '',
       weight: v.weight != null ? String(v.weight) : '',
       length: v.length != null ? String(v.length) : '',
       width: v.width != null ? String(v.width) : '',

@@ -130,7 +130,6 @@ export const PRODUCT_SPU_MATRIX_PARENT_CASCADE_FIELDS = [
   'costPriceAfterTaxMinor',
   'compareAtPriceAfterTaxMinor',
   'sellingPriceAfterTaxMinor',
-  'b2bWholesalePriceAfterTax',
   'weight',
   'length',
   'width',

@@ -8,7 +8,7 @@ export interface JavaProductExtras extends Pick<ProductCreateRequestDto,'unitOfM
   weightGram?:number;productInfos?:{id:number|string;title:string;description:string;sortOrder:number}[];
   productMixMatch?:{id:number|string;name:string;code?:string}[];
 }
-export interface JavaSkuExtras {costPrice?:number; b2bWholesalePrice?:number;taxRateOverride?:number;length?:number;width?:number;height?:number}
+export interface JavaSkuExtras {costPrice?:number; taxRateOverride?:number;length?:number;width?:number;height?:number}
 export interface JavaPage<T> { total: number; list: T[]; pagination: { currentPage: number; hasNextPage: boolean; hasPreviousPage: boolean; totalPage: number } }
 export interface JavaCategory { id: number; parentId: number | null; name: string; slug: string; code: string; status: 'ACTIVE' | 'INACTIVE'; level: number; directAttributeIds: number[]; inheritedAttributeIds: number[]; effectiveAttributeIds: number[]; description?: string; imageUrl?: string; sortOrder: number; createdDate?: string; updatedDate?: string }
 export interface JavaCollection { id: number; name: string; slug: string; description?: string; heroImageUrl?: string; status: string; createdDate?: string; updatedDate?: string }

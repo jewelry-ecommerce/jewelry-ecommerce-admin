@@ -60,10 +60,10 @@ function skuBody(sku: ProductSkuUpsertRequestDto, input: ProductCreateRequestDto
   const selling = sku.sellingPriceAfterTaxMinor ?? 0, compare = sku.compareAtPriceAfterTaxMinor;
   const previous = current?.skus.find(entry => String(entry.id) === sku.uuid || entry.skuCode === sku.skuCode);
   return { ...previous, skuCode: sku.skuCode, name: input.name, weightGram: sku.weight,
-    costPrice:sku.costPriceAfterTaxMinor??null,b2bWholesalePrice:sku.b2bWholesalePriceAfterTax??null,
+    costPrice:sku.costPriceAfterTaxMinor??null,
     taxRateOverride:sku.taxRateOverride??null,length:sku.length??null,width:sku.width??null,height:sku.height??null,
-    listPrice: compare && compare > selling ? compare : selling,
-    salePrice: compare && compare > selling ? selling : null, onHand: 0,
+    listPrice: compare != null && compare > selling ? compare : selling,
+    salePrice: selling, onHand: 0,
     isDefault: sku.skuCode === (input.defaultSkuCode ?? input.skus[0]?.skuCode),
     status: sku.status === ProductSkuStatus.INACTIVE ? 'ARCHIVED' : current?.status === ProductSpuStatus.PUBLISHED ? 'PUBLISHED' : 'DRAFT' };
 }

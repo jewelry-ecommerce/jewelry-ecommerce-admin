@@ -33,8 +33,6 @@ const MONEY_FIELDS = new Set([
   'compareAtPriceAfterTaxMinor',
   'sellingPriceAfterTaxMinor',
   'costPriceAfterTaxMinor',
-  'b2bPriceAfterTax',
-  'b2bWholesalePriceAfterTax',
   'packagingIncludedPriceAfterTax',
   'packagingBasePriceAfterTax',
   'includedPriceAfterTax',
@@ -96,8 +94,6 @@ const SKU_FIELD_LABELS: Record<string, string> = {
   sellingPriceAfterTaxMinor: 'Giá bán',
   costPriceAfterTaxMinor: 'Giá nhập',
   compareAtPriceAfterTaxMinor: 'Giá gạch',
-  b2bWholesalePriceAfterTax: 'Giá sỉ B2B',
-  b2bPriceAfterTax: 'Giá sỉ B2B',
   packagingIncludedPriceAfterTax: 'Giá đi kèm',
   packagingBasePriceAfterTax: 'Giá bán lẻ bao bì',
 };

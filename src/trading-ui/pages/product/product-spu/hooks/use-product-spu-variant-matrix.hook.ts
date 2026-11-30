@@ -51,7 +51,6 @@ const hydratePricingFields = (row: VariantMatrixRowVm, context?: PricingContext)
     costPriceBeforeTaxMinor: calculateBeforeTaxFromAfterTax(row.costPriceAfterTaxMinor, effectiveTaxRate),
     compareAtPriceBeforeTaxMinor: calculateBeforeTaxFromAfterTax(row.compareAtPriceAfterTaxMinor, effectiveTaxRate),
     sellingPriceBeforeTaxMinor: calculateBeforeTaxFromAfterTax(row.sellingPriceAfterTaxMinor, effectiveTaxRate),
-    b2bWholesalePriceBeforeTax: calculateBeforeTaxFromAfterTax(row.b2bWholesalePriceAfterTax, effectiveTaxRate),
     categoryTaxRate: formatNullableNumber(context?.categoryTaxRate ?? row.categoryTaxRate),
     productTaxRateOverride: formatNullableNumber(context?.productTaxRateOverride ?? row.productTaxRateOverride),
   };
@@ -74,8 +73,6 @@ const buildBaseVmRow = (row: VariantMatrixFlatRow, context?: PricingContext): Va
       compareAtPriceAfterTaxMinor: formatNullableNumber(prefill?.compareAtPriceAfterTaxMinor),
       sellingPriceBeforeTaxMinor: formatNullableNumber(prefill?.sellingPriceBeforeTaxMinor),
       sellingPriceAfterTaxMinor: formatNullableNumber(prefill?.sellingPriceAfterTaxMinor),
-      b2bWholesalePriceBeforeTax: formatNullableNumber(prefill?.b2bWholesalePriceBeforeTax),
-      b2bWholesalePriceAfterTax: formatNullableNumber(prefill?.b2bWholesalePriceAfterTax),
       saleStartDate: '',
       saleEndDate: '',
       categoryTaxRate: formatNullableNumber(prefill?.categoryTaxRate ?? context?.categoryTaxRate),

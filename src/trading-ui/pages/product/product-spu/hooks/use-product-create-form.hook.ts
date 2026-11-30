@@ -15,7 +15,7 @@ function leafSku(row:ProductSkuMatrixLeafRowDto) {
   return {uuid:row.variationUuid,skuCode:row.skuCode.trim(),status:row.status,attributeValueUuids:[...row.attributeValueUuids],medias:row.medias??[],
     sellingPriceAfterTaxMinor:parseNullableNumber(row.sellingPriceAfterTaxMinor)??undefined,
     compareAtPriceAfterTaxMinor:parseNullableNumber(row.compareAtPriceAfterTaxMinor),costPriceAfterTaxMinor:parseNullableNumber(row.costPriceAfterTaxMinor),
-    taxRateOverride:parseNullableNumber(row.taxRateOverride),b2bWholesalePriceAfterTax:parseNullableNumber(row.b2bWholesalePriceAfterTax)??undefined,
+    taxRateOverride:parseNullableNumber(row.taxRateOverride),
     weight:parseNullableNumber(row.weight)??undefined,length:parseNullableNumber(row.length)??undefined,
     width:parseNullableNumber(row.width)??undefined,height:parseNullableNumber(row.height)??undefined};
 }

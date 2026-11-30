@@ -468,30 +468,6 @@ const ProductSpuVariantMatrixInner: FC<ProductSpuVariantMatrixProps> = ({
         renderCell: (row) => <ProductSpuMatrixFieldCell readOnly={readOnly} disabled type="currency" prefix="đ" value={row.sellingPriceBeforeTaxMinor} onChange={() => undefined} />,
       },
       {
-        id: 'b2bWholesalePriceAfterTax',
-        label: 'Giá sỉ B2B (sau thuế)',
-        width: 210,
-        renderCell: (row) => (
-          <ProductSpuMatrixFieldCell
-            readOnly={readOnly}
-            disabled={readOnly}
-            type="currency"
-            prefix="đ"
-            value={row.b2bWholesalePriceAfterTax}
-            onChange={(v) => patchField(row.id, 'b2bWholesalePriceAfterTax', v)}
-            placeholder="Không bắt buộc"
-            onBlur={row.isGroup ? () => onParentCascadeFieldBlur(row.id, 'b2bWholesalePriceAfterTax') : undefined}
-            numericTooltip={cascadeGroupNumericTooltip(row)}
-          />
-        ),
-      },
-      {
-        id: 'b2bWholesalePriceBeforeTax',
-        label: 'Giá sỉ B2B (trước thuế)',
-        width: 210,
-        renderCell: (row) => <ProductSpuMatrixFieldCell readOnly={readOnly} disabled type="currency" prefix="đ" value={row.b2bWholesalePriceBeforeTax} onChange={() => undefined} />,
-      },
-      {
         id: 'weight',
         label: 'Trọng lượng',
         width: 200,

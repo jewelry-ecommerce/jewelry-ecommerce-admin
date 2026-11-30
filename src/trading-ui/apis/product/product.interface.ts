@@ -55,7 +55,6 @@ export interface ProductSkuCreateRequestDto {
   compareAtPriceAfterTaxMinor?: number | null;
   sellingPriceAfterTaxMinor?: number;
   costPriceAfterTaxMinor?: number | null;
-  b2bWholesalePriceAfterTax?: number;
   taxRateOverride?: number | null;
   attributeValueUuids: string[];
   medias: string[];
@@ -169,8 +168,6 @@ export interface ProductSkuMatrixRowEditorFields {
   compareAtPriceAfterTaxMinor: string;
   sellingPriceBeforeTaxMinor: string;
   sellingPriceAfterTaxMinor: string;
-  b2bWholesalePriceBeforeTax: string;
-  b2bWholesalePriceAfterTax: string;
   medias: string[];
   weight: string;
   length: string;
@@ -191,8 +188,6 @@ export type ProductSkuMatrixServerPrefill = Partial<
     | 'compareAtPriceAfterTaxMinor'
     | 'sellingPriceBeforeTaxMinor'
     | 'sellingPriceAfterTaxMinor'
-    | 'b2bWholesalePriceBeforeTax'
-    | 'b2bWholesalePriceAfterTax'
     | 'weight'
     | 'length'
     | 'width'
@@ -214,7 +209,6 @@ export interface ProductSkuMatrixLeafRowDto {
   costPriceAfterTaxMinor: string;
   compareAtPriceAfterTaxMinor: string;
   sellingPriceAfterTaxMinor: string;
-  b2bWholesalePriceAfterTax: string;
   medias: string[];
   weight: string;
   length: string;

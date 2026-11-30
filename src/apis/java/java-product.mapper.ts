@@ -26,7 +26,7 @@ export function javaProductForm(product: JavaProduct): ProductFormSnapshot {
     const view = javaSkuView(product, sku);
     return { uuid: view.id, skuCode: view.skuCode, status: view.status, medias: view.medias?.map(media => media.url) ?? [],
       sellingPriceAfterTaxMinor: view.sellingPriceAfterTaxMinor ?? undefined, compareAtPriceAfterTaxMinor: view.compareAtPriceAfterTaxMinor,
-      weight: sku.weightGram,costPriceAfterTaxMinor:sku.costPrice,b2bWholesalePriceAfterTax:sku.b2bWholesalePrice,
+      weight: sku.weightGram,costPriceAfterTaxMinor:sku.costPrice,
       taxRateOverride:sku.taxRateOverride,length:sku.length,width:sku.width,height:sku.height,
       attributeValueUuids: (sku.attributeBindings ?? []).map(binding => optionKey(binding.id, binding.value)) };
   });

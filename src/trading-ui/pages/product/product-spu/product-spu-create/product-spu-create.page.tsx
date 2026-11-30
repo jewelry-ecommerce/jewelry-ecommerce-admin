@@ -337,7 +337,6 @@ const ProductSpuCreatePage = () => {
             sellingPriceAfterTaxMinor: sellingPriceAfterTaxMinor ?? undefined,
             /** BE: null/0/missing = clear Giá nhập; omit giữ giá cũ trên PATCH — gửi null khi xóa. */
             costPriceAfterTaxMinor,
-            b2bWholesalePriceAfterTax: row.b2bWholesalePriceAfterTax.trim() !== '' ? Number(row.b2bWholesalePriceAfterTax) : undefined,
             ...(row.taxRateOverride.trim() !== '' ? { taxRateOverride: Number(row.taxRateOverride) } : {}),
             attributeValueUuids: [...row.attributeValueUuids],
             medias: row.medias ?? [],

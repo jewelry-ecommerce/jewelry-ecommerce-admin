@@ -11,7 +11,7 @@ function skuWrite(sku:ProductSkuUpsertRequestDto) {
     skuCode:sku.skuCode,status:sku.status,attributeValueIds:sku.attributeValueUuids.map(value=>numericEntityId(value,'Giá trị thuộc tính')),
     medias:sku.medias,sellingPriceAfterTaxMinor:sku.sellingPriceAfterTaxMinor,
     compareAtPriceAfterTaxMinor:sku.compareAtPriceAfterTaxMinor,costPriceAfterTaxMinor:sku.costPriceAfterTaxMinor,
-    b2bWholesalePriceAfterTax:sku.b2bWholesalePriceAfterTax,taxRateOverride:sku.taxRateOverride,
+    taxRateOverride:sku.taxRateOverride,
     weight:sku.weight,length:sku.length,width:sku.width,height:sku.height,
   };
 }

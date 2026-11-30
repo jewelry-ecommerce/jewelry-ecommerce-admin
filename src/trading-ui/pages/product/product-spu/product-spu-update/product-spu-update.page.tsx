@@ -101,7 +101,6 @@ const matrixLeafRowToSkuUpsert = (row: ProductSkuMatrixLeafRowDto) => {
     sellingPriceAfterTaxMinor: sellingPriceAfterTaxMinor ?? undefined,
     /** BE: null/0/missing = clear Giá nhập; PATCH omit (undefined) giữ giá cũ — phải gửi null khi xóa. */
     costPriceAfterTaxMinor,
-    b2bWholesalePriceAfterTax: row.b2bWholesalePriceAfterTax.trim() !== '' ? Number(row.b2bWholesalePriceAfterTax) : undefined,
     ...(taxRateOverridePayload !== undefined ? { taxRateOverride: taxRateOverridePayload } : {}),
     attributeValueUuids: [...row.attributeValueUuids],
     medias: row.medias ?? [],
