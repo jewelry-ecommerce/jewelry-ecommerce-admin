@@ -28,6 +28,7 @@ import { getErrorMessage } from '../../common/utils';
 import { promotionListButtonPermission } from './promotion-permission.constants';
 import { usePromotionDetailData } from './hooks/use-promotion-detail-data.hook';
 import { getPromotionPublishErrorMessage, isPromotionDraftEditable, type HeaderDraftState } from './utils/promotion-detail.helpers';
+import { isJavaBackend } from '@/common/config/app.config';
 
 const GeneralSectionIcon = getPromotionDetailSectionIcon('general');
 
@@ -254,21 +255,23 @@ const PromotionUpdatePage: React.FC = () => {
                     </PromotionConfigSection>
                   </Box>
 
-                  <Box id="promotion-section-applicability">
-                    <PromotionConfigSection
-                      id="applicability"
-                      title="Phạm vi áp dụng"
-                      action={null}
-                      isEmpty={false}
-                      emptyState={{
-                        icon: <Settings01 size={40} color="#98A2B3" />,
-                        title: 'Chưa cấu hình phạm vi áp dụng',
-                        description: 'Chương trình đang chạy theo mặc định: chỉ online, mọi cửa hàng.',
-                      }}
-                    >
-                      <ApplicabilityInlineForm promotionId={promotionId ?? ''} initialApplicability={applicability?.config ?? null} editable={canEditForms} onSaved={() => refreshComponents()} />
-                    </PromotionConfigSection>
-                  </Box>
+                  {isJavaBackend() ? null : (
+                    <Box id="promotion-section-applicability">
+                      <PromotionConfigSection
+                        id="applicability"
+                        title="Phạm vi áp dụng"
+                        action={null}
+                        isEmpty={false}
+                        emptyState={{
+                          icon: <Settings01 size={40} color="#98A2B3" />,
+                          title: 'Chưa cấu hình phạm vi áp dụng',
+                          description: 'Chương trình đang chạy theo mặc định: chỉ online, mọi cửa hàng.',
+                        }}
+                      >
+                        <ApplicabilityInlineForm promotionId={promotionId ?? ''} initialApplicability={applicability?.config ?? null} editable={canEditForms} onSaved={() => refreshComponents()} />
+                      </PromotionConfigSection>
+                    </Box>
+                  )}
 
                   <Box id="promotion-section-schemas">
                     <PromotionConfigSection

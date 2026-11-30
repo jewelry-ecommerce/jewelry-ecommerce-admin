@@ -15,13 +15,13 @@ const MIN_PRICE_LABEL = MIN_AFTER_TAX_PRICE_VND.toLocaleString('vi-VN');
 
 const FIELD_EMPTY_MESSAGE: Record<LeafErrorFieldKey, string> = {
   skuCode: 'Mã biến thể không được để trống',
-  costPriceAfterTaxMinor: `Giá nhập sau thuế phải từ ${MIN_PRICE_LABEL} trở lên`,
+  costPriceAfterTaxMinor: `Giá nhập phải từ ${MIN_PRICE_LABEL} trở lên`,
   compareAtPriceAfterTaxMinor: 'Giá gạch không được để trống',
   sellingPriceAfterTaxMinor: 'Giá bán không được để trống',
 };
 
 const FIELD_MIN_MESSAGE: Partial<Record<LeafErrorFieldKey, string>> = {
-  costPriceAfterTaxMinor: `Giá nhập sau thuế phải từ ${MIN_PRICE_LABEL} trở lên`,
+  costPriceAfterTaxMinor: `Giá nhập phải từ ${MIN_PRICE_LABEL} trở lên`,
   compareAtPriceAfterTaxMinor: `Giá gạch phải từ ${MIN_PRICE_LABEL} trở lên`,
   sellingPriceAfterTaxMinor: `Giá bán phải từ ${MIN_PRICE_LABEL} trở lên`,
 };

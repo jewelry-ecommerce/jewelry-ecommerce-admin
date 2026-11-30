@@ -113,7 +113,7 @@ export const ORDER_TIME_MENU_OPTIONS = SHARED_TIME_FILTER_MENU_OPTIONS;
 
 export const ORDER_FILTER_MENU_OPTIONS = [
   { value: 'website', label: 'Đơn Website' },
-  { value: 'cod', label: 'Đơn COD' },
+  { value: 'cod', label: 'Đơn thanh toán khi nhận hàng' },
   { value: 'priority-confirmation', label: 'Ưu tiên gọi xác nhận' },
   { value: 'vip-customer', label: 'Khách VIP' },
 ] as const;
@@ -123,12 +123,12 @@ export const ORDER_SOURCE_FILTER_OPTIONS = [
   { value: OrderSource.TIKTOK, label: 'Tiktok Shop' },
   { value: OrderSource.FACEBOOK, label: 'Facebook' },
   // { value: OrderSource.INSTAGRAM, label: 'Instagram' },
-  { value: OrderSource.WEBSITE, label: 'Website' },
+  { value: OrderSource.WEBSITE, label: 'Website (khách đặt)' },
   // { value: OrderSource.APP, label: 'Ứng dụng' },
   // Thesis jewelry: no POS channel in filters.
   // { value: OrderSource.STORE_POS, label: 'Store POS (Cửa hàng)' },
   // { value: OrderSource.STORE_SHIP_FROM_STORE, label: 'Store Ship from Store' },
-  { value: OrderSource.MANUAL, label: 'Manual (Tạo thủ công)' },
+  { value: OrderSource.MANUAL, label: 'Admin tạo' },
   // { value: OrderSource.AFFILIATE, label: 'Affiliate (Tiếp thị liên kết)' },
   // { value: OrderSource.LIVE_STREAM, label: 'Livestream' },
 ] as const;

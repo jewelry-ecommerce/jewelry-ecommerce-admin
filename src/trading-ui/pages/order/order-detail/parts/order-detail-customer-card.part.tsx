@@ -1,5 +1,6 @@
 import { LocationOnOutlined, PhoneOutlined } from '@mui/icons-material';
 import { Alert, Box, Card, CardContent, Link, Stack, Typography } from '@mui/material';
+import { isJavaBackend } from '@/common/config/app.config';
 import type { IOrder } from '../../../../apis/order';
 import { TYPOGRAPHY_STYLES } from '../../../../common/constant/typography.constant';
 import { CustomButton } from '../../../../components/button';
@@ -21,42 +22,45 @@ export function OrderDetailCustomerCard({ order, addressMismatch3pl }: OrderDeta
     .filter(Boolean)
     .join(', ');
   const hasVat = isVatInvoiceRequested(order.vatInvoice);
+  const hideThesisExtras = isJavaBackend();
 
   return (
     <Card elevation={0} sx={{ borderRadius: 2, border: '1px solid #E5E7EB' }}>
       <CardContent sx={{ '&:last-child': { pb: 2 } }}>
         <StackRowAlignCenterJustBetween gap={1} sx={{ mb: 2 }}>
           <Typography sx={{ ...TYPOGRAPHY_STYLES.lg.bold, color: '#111827' }}>Thông tin khách hàng</Typography>
-          <CustomButton
-            variant="outline"
-            fullWidth={false}
-            size="small"
-            startIcon={<PhoneOutlined sx={{ fontSize: 18 }} />}
-            component={customer.phone ? Link : 'span'}
-            href={customer.phone ? `tel:${customer.phone}` : undefined}
-            disabled={!customer.phone}
-            sx={{
-              minWidth: 'auto',
-              px: 1.5,
-              py: 0.5,
-              ...TYPOGRAPHY_STYLES.sm.medium,
-              border: 'none',
-              bgcolor: '#EFF6FF',
-              color: '#2563EB',
-              borderRadius: 2,
-              '&:hover': {
+          {hideThesisExtras ? null : (
+            <CustomButton
+              variant="outline"
+              fullWidth={false}
+              size="small"
+              startIcon={<PhoneOutlined sx={{ fontSize: 18 }} />}
+              component={customer.phone ? Link : 'span'}
+              href={customer.phone ? `tel:${customer.phone}` : undefined}
+              disabled={!customer.phone}
+              sx={{
+                minWidth: 'auto',
+                px: 1.5,
+                py: 0.5,
+                ...TYPOGRAPHY_STYLES.sm.medium,
                 border: 'none',
-                bgcolor: '#DBEAFE',
-              },
-              '&:disabled': {
-                border: 'none',
-                color: '#6B7280',
-                bgcolor: '#F3F4F6',
-              },
-            }}
-          >
-            Gọi ngay
-          </CustomButton>
+                bgcolor: '#EFF6FF',
+                color: '#2563EB',
+                borderRadius: 2,
+                '&:hover': {
+                  border: 'none',
+                  bgcolor: '#DBEAFE',
+                },
+                '&:disabled': {
+                  border: 'none',
+                  color: '#6B7280',
+                  bgcolor: '#F3F4F6',
+                },
+              }}
+            >
+              Gọi ngay
+            </CustomButton>
+          )}
         </StackRowAlignCenterJustBetween>
 
         <Stack>
@@ -70,10 +74,12 @@ export function OrderDetailCustomerCard({ order, addressMismatch3pl }: OrderDeta
             <Typography sx={{ ...TYPOGRAPHY_STYLES.base.medium, color: '#111827' }}>{customer.email || '—'}</Typography>
           </Box>
 
-          <Box>
-            <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.regular, color: '#6B7280', mb: 0.5 }}>Địa chỉ kho giao/nhận</Typography>
-            <Typography sx={{ ...TYPOGRAPHY_STYLES.base.medium, color: '#111827' }}>{getOrderPickupAddressDisplay(order.pickupAddressSnapshot)}</Typography>
-          </Box>
+          {hideThesisExtras ? null : (
+            <Box>
+              <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.regular, color: '#6B7280', mb: 0.5 }}>Địa chỉ kho giao/nhận</Typography>
+              <Typography sx={{ ...TYPOGRAPHY_STYLES.base.medium, color: '#111827' }}>{getOrderPickupAddressDisplay(order.pickupAddressSnapshot)}</Typography>
+            </Box>
+          )}
 
           <Box>
             <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.regular, color: '#6B7280', mb: 0.5 }}>Địa chỉ khách hàng</Typography>

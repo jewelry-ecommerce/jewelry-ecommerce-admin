@@ -29,7 +29,7 @@ export function OrderDetailShippingCard({ order, shipStatusLabel }: OrderDetailS
               <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.regular, color: '#6B7280' }}>Đơn vị vận chuyển</Typography>
             </StackRowAlignCenter>
             <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.bold, color: '#111827' }}>
-              {isJavaBackend() ? 'Chưa tích hợp đơn vị vận chuyển' : SHIPPING_CARRIER_OPTIONS[0]?.label}
+              {isJavaBackend() ? 'Giao hàng nhanh (GHN)' : SHIPPING_CARRIER_OPTIONS[0]?.label}
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>

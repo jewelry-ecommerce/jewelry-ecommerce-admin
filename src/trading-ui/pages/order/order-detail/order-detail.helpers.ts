@@ -197,15 +197,18 @@ export const getFulfillmentShippingLabel = (status: OrderStatus): string => {
   }
 };
 
-export const getOrderSourceLabel = (source: OrderSource): string => {
+export const getOrderSourceLabel = (source: OrderSource | string | null | undefined): string => {
+  const raw = String(source ?? '').trim();
+  const key = raw.toUpperCase();
+  if (key === 'ADMIN' || key === 'MANUAL' || source === OrderSource.MANUAL) return 'Admin tạo';
+  if (key === 'WEBSITE' || source === OrderSource.WEBSITE) return 'Website (khách đặt)';
   const map: Partial<Record<OrderSource, string>> = {
-    // [OrderSource.ADMIN]: 'Admin',
-    [OrderSource.WEBSITE]: 'Website',
-    // [OrderSource.APP]: 'Ứng dụng',
+    [OrderSource.WEBSITE]: 'Website (khách đặt)',
+    [OrderSource.MANUAL]: 'Admin tạo',
     [OrderSource.TIKTOK]: 'TikTok Shop',
     [OrderSource.SHOPEE]: 'Shopee',
   };
-  return map[source] ?? source;
+  return map[source as OrderSource] ?? (raw || '—');
 };
 
 /** Nhân viên POS (thu ngân / tư vấn): `Mã - Tên` (giống màn ca bán) — thiếu phần nào thì bỏ phần đó. */
@@ -255,7 +258,7 @@ export const getPaymentMethodDisplay = (method?: PaymentMethod | string | null):
   const normalized = String(method).toUpperCase().trim();
   switch (normalized) {
     case PaymentMethod.COD:
-      return 'COD';
+      return 'Thanh toán khi nhận hàng';
     case PaymentMethod.BANK_TRANSFER:
       return 'Chuyển khoản';
     case PaymentMethod.VNPAY:

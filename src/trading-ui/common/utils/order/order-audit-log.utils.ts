@@ -99,14 +99,22 @@ const ORDER_SOURCE_DISPLAY: Partial<Record<OrderSource, string>> = {
   [OrderSource.FACEBOOK]: 'Facebook',
   [OrderSource.INSTAGRAM]: 'Instagram',
   [OrderSource.ZALO]: 'Zalo',
-  [OrderSource.WEBSITE]: 'Website',
+  [OrderSource.WEBSITE]: 'Website (khách đặt)',
   [OrderSource.APP]: 'Ứng dụng',
   [OrderSource.STORE_POS]: 'POS cửa hàng',
   [OrderSource.STORE_SHIP_FROM_STORE]: 'Cửa hàng — ship từ shop',
-  [OrderSource.MANUAL]: 'Thủ công',
+  [OrderSource.MANUAL]: 'Admin tạo',
   [OrderSource.AFFILIATE]: 'Tiếp thị liên kết',
   [OrderSource.LIVE_STREAM]: 'Livestream',
 };
+
+const ORDER_STATUS_DISPLAY_BY_UPPER: Record<string, string> = Object.fromEntries(
+  Object.entries(ORDER_STATUS_DISPLAY).flatMap(([key, label]) => [
+    [key, label],
+    [key.toUpperCase(), label],
+    [key.replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase(), label],
+  ]),
+);
 
 const REFUND_STATUS_DISPLAY: Record<string, string> = REFUND_PROPOSAL_STATUS_LABELS as Record<string, string>;
 
@@ -140,7 +148,13 @@ const translateScalarAuditValue = (leafField: string, raw: string): string | und
   if (!v || v === '—') return undefined;
 
   if (leafField === 'status' || leafField === 'orderStatus' || leafField === 'proposalStatus') {
-    return REFUND_STATUS_DISPLAY[v] ?? ORDER_STATUS_DISPLAY[v] ?? PRE_ORDER_ORDER_STATUS_LABELS[v as PreOrderOrderStatus] ?? undefined;
+    return (
+      REFUND_STATUS_DISPLAY[v] ??
+      ORDER_STATUS_DISPLAY_BY_UPPER[v] ??
+      ORDER_STATUS_DISPLAY_BY_UPPER[v.toUpperCase()] ??
+      PRE_ORDER_ORDER_STATUS_LABELS[v as PreOrderOrderStatus] ??
+      undefined
+    );
   }
   if (leafField === 'paymentStatus') {
     return PAYMENT_STATUS_DISPLAY[v] ?? undefined;
@@ -161,6 +175,9 @@ const translateScalarAuditValue = (leafField: string, raw: string): string | und
     return ORDER_KIND_DISPLAY[v] ?? undefined;
   }
   if (leafField === 'source') {
+    const upper = v.toUpperCase();
+    if (upper === 'ADMIN' || upper === 'MANUAL') return 'Admin tạo';
+    if (upper === 'WEBSITE') return 'Website (khách đặt)';
     return ORDER_SOURCE_DISPLAY[v as OrderSource] ?? undefined;
   }
   if (leafField === 'sourceType') {
@@ -462,6 +479,9 @@ export const normalizeAuditResponseToList = (response: unknown): IOrderAuditLogI
   return [];
 };
 
+const translateAuditStatusTokens = (text: string): string =>
+  text.replace(/\b([A-Z][A-Z_]+)\b/g, (token) => ORDER_STATUS_DISPLAY_BY_UPPER[token] ?? token);
+
 export const normalizeAuditItem = (item: IOrderAuditLogItem, index: number): OrderAuditLogViewItem => {
   const title = mapOrderAuditActionLabel(typeof item.action === 'string' ? item.action : undefined);
   const actorName = mapActorNameLabel(item.actor?.name?.trim() || 'Hệ thống');
@@ -469,6 +489,7 @@ export const normalizeAuditItem = (item: IOrderAuditLogItem, index: number): Ord
   const actorLabel = actorName === actorRole ? actorName : `${actorName} • ${actorRole}`;
   const rawDiff = (item as { diff?: unknown }).diff;
   const changeRows = mapChanges(item.changes ?? rawDiff);
+  const rawDescription = typeof item.message === 'string' ? item.message : typeof item.note === 'string' ? item.note : '';
 
   return {
     id: item.id || `audit-${index}`,
@@ -476,7 +497,7 @@ export const normalizeAuditItem = (item: IOrderAuditLogItem, index: number): Ord
     source: mapSource(item.source ?? item.actionType ?? (item as { sourceType?: unknown }).sourceType),
     at: item.updatedAt ?? item.createdAt ?? new Date().toISOString(),
     actorLabel,
-    description: typeof item.message === 'string' ? item.message : typeof item.note === 'string' ? item.note : '',
+    description: rawDescription ? translateAuditStatusTokens(rawDescription) : '',
     changeRows,
   };
 };

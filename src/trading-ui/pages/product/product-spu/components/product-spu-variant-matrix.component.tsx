@@ -391,7 +391,7 @@ const ProductSpuVariantMatrixInner: FC<ProductSpuVariantMatrixProps> = ({
       },
       {
         id: 'costPriceAfterTaxMinor',
-        label: 'Giá nhập (sau thuế)',
+        label: hideTaxColumns ? 'Giá nhập' : 'Giá nhập (sau thuế)',
         width: 190,
         renderCell: (row) => (
           <ProductSpuMatrixFieldCell
@@ -417,7 +417,7 @@ const ProductSpuVariantMatrixInner: FC<ProductSpuVariantMatrixProps> = ({
       },
       {
         id: 'compareAtPriceAfterTaxMinor',
-        label: 'Giá gạch (sau thuế)',
+        label: hideTaxColumns ? 'Giá gạch' : 'Giá gạch (sau thuế)',
         width: 190,
         renderCell: (row) => (
           <ProductSpuMatrixFieldCell
@@ -443,7 +443,7 @@ const ProductSpuVariantMatrixInner: FC<ProductSpuVariantMatrixProps> = ({
       },
       {
         id: 'sellingPriceAfterTaxMinor',
-        label: 'Giá bán (sau thuế)',
+        label: hideTaxColumns ? 'Giá bán' : 'Giá bán (sau thuế)',
         width: 210,
         renderCell: (row) => (
           <ProductSpuMatrixFieldCell
@@ -542,7 +542,16 @@ const ProductSpuVariantMatrixInner: FC<ProductSpuVariantMatrixProps> = ({
     ];
 
     if (!hideTaxColumns) return allColumns;
-    return allColumns.filter((column) => column.id !== 'effectiveTaxRate' && column.id !== 'taxRateOverride' && column.id !== 'taxSource');
+    // Thesis Java: không thuế → ẩn cột thuế + giá trước thuế; chỉ giữ giá gạch / bán / nhập.
+    const hiddenTaxUiColumnIds = new Set([
+      'effectiveTaxRate',
+      'taxRateOverride',
+      'taxSource',
+      'costPriceBeforeTaxMinor',
+      'compareAtPriceBeforeTaxMinor',
+      'sellingPriceBeforeTaxMinor',
+    ]);
+    return allColumns.filter((column) => !hiddenTaxUiColumnIds.has(String(column.id)));
   }, [collapsedGroupRowIds, isSkuCodeLocked, leafFieldError, onParentCascadeFieldBlur, openMediaDialog, patchField, readOnly, toggleCollapsedRow]);
 
   return (

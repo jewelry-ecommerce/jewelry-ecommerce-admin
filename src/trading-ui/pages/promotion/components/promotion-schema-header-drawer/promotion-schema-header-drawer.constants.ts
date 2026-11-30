@@ -17,8 +17,8 @@ export const SCHEMA_TYPE_OPTIONS: Array<{
   label: string;
   disabled: boolean;
 }> = [
-  { value: PromotionDraftSchemaType.MARKDOWN, label: 'Markdown - Giảm giá trực tiếp', disabled: false },
-  { value: PromotionDraftSchemaType.FLAT_PRICE, label: 'Flat price - Đồng giá', disabled: false },
+  { value: PromotionDraftSchemaType.MARKDOWN, label: 'Giảm giá trực tiếp', disabled: false },
+  { value: PromotionDraftSchemaType.FLAT_PRICE, label: 'Đồng giá', disabled: false },
   // { value: PromotionDraftSchemaType.FLASH_SALE, label: 'Giảm giá sốc - Sắp hỗ trợ', disabled: true },
   { value: PromotionDraftSchemaType.VOUCHER, label: 'Voucher/Coupon/Code', disabled: false },
   // { value: PromotionDraftSchemaType.FREE_SHIPPING, label: 'Miễn phí vận chuyển - Sắp hỗ trợ', disabled: true },

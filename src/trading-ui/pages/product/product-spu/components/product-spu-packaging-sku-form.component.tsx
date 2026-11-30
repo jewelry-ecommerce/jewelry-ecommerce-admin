@@ -9,6 +9,7 @@ import { uploadMultipleImages } from '../../../../common/utils/image-upload.util
 import { MediaVisibility } from '../../../../apis/file';
 import { PackagingType, ProductSkuStatus } from '../../../../apis';
 import { PACKAGING_TYPE_OPTIONS, SHIPPING_PACKAGING_TYPE_OPTIONS } from '../product-spu.constant';
+import { isJavaBackend } from '@/common/config/app.config';
 
 export type ProductSpuPackagingSkuFormVariant = 'retail_packaging' | 'shipping_packaging';
 
@@ -107,7 +108,7 @@ export const ProductSpuPackagingSkuForm = ({ control, fieldPrefix, disabled = fa
               <ProductSpuMoneyInput
                 value={inputField.value ?? ''}
                 onChange={(raw) => inputField.onChange(raw === '' ? '' : Number(raw))}
-                label="Giá nhập (sau thuế)"
+                label={isJavaBackend() ? 'Giá nhập' : 'Giá nhập (sau thuế)'}
                 error={!!fieldState.error}
                 errorMessage={fieldState.error?.message}
                 disabled={disabled}
@@ -124,7 +125,7 @@ export const ProductSpuPackagingSkuForm = ({ control, fieldPrefix, disabled = fa
               <ProductSpuMoneyInput
                 value={inputField.value ?? ''}
                 onChange={(raw) => inputField.onChange(raw === '' ? '' : Number(raw))}
-                label="Giá nhập (sau thuế)"
+                label={isJavaBackend() ? 'Giá nhập' : 'Giá nhập (sau thuế)'}
                 error={!!fieldState.error}
                 errorMessage={fieldState.error?.message}
                 disabled={disabled}

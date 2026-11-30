@@ -116,14 +116,14 @@ export const PROMOTION_AUDIENCE_MODE_LABEL: Record<PromotionAudienceConfigV1['ty
 };
 
 export const PROMOTION_SCHEMA_TYPE_LABEL: Record<PromotionDraftSchemaType, string> = {
-  [PromotionDraftSchemaType.MARKDOWN]: 'Markdown - Giảm giá trực tiếp',
-  [PromotionDraftSchemaType.FLAT_PRICE]: 'Flat price - Đồng giá',
-  [PromotionDraftSchemaType.VOUCHER]: 'Voucher/Coupon/Code',
+  [PromotionDraftSchemaType.MARKDOWN]: 'Giảm giá trực tiếp',
+  [PromotionDraftSchemaType.FLAT_PRICE]: 'Đồng giá',
+  [PromotionDraftSchemaType.VOUCHER]: 'Mã giảm giá (Voucher)',
 };
 
 export const PROMOTION_SCHEMA_TYPE_SHORT_LABEL: Record<PromotionDraftSchemaType, string> = {
-  [PromotionDraftSchemaType.MARKDOWN]: 'Markdown',
-  [PromotionDraftSchemaType.FLAT_PRICE]: 'Flat price',
+  [PromotionDraftSchemaType.MARKDOWN]: 'Giảm giá',
+  [PromotionDraftSchemaType.FLAT_PRICE]: 'Đồng giá',
   [PromotionDraftSchemaType.VOUCHER]: 'Voucher',
 };
 

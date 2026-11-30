@@ -1,6 +1,7 @@
 import { CheckRounded, TrendingUpRounded } from '@mui/icons-material';
 import { Box, Card, CardContent, Chip, Divider, Link, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
+import { isJavaBackend } from '@/common/config/app.config';
 import type { IOrder } from '../../../../apis/order';
 import { TYPOGRAPHY_STYLES } from '../../../../common/constant/typography.constant';
 import { formatCurrency, parseAmount } from '../../../../common/utils/number.utils';
@@ -63,9 +64,13 @@ export function OrderDetailSidebar({ order, payLabel, subtotal, discount, ship, 
                   )}
                 </Stack>
               ) : null}
-              <OrderDetailColumn label="Kênh" value={getOrderSourceLabel(order.source)} />
-              <OrderDetailColumn label="Nguồn" value="—" />
-              <OrderDetailColumn label="Nhân viên phụ trách" value="—" />
+              <OrderDetailColumn label="Nguồn đơn" value={getOrderSourceLabel(order.source)} />
+              {isJavaBackend() ? null : (
+                <>
+                  <OrderDetailColumn label="Nguồn" value="—" />
+                  <OrderDetailColumn label="Nhân viên phụ trách" value="—" />
+                </>
+              )}
 
             </Stack>
           </CardContent>
@@ -109,7 +114,7 @@ export function OrderDetailSidebar({ order, payLabel, subtotal, discount, ship, 
                     <Typography sx={{ ...TYPOGRAPHY_STYLES.base.regular, color: '#101828' }}>{formatCurrency(exchangePayment.originalOrderDeduction)} đ</Typography>
                   </Stack>
                   <Stack direction="row" justifyContent="space-between" gap={1.25} sx={{ mb: '6px' }}>
-                    <Typography sx={{ ...TYPOGRAPHY_STYLES.base.regular, color: '#4A5565' }}>Thu thêm (COD)</Typography>
+                    <Typography sx={{ ...TYPOGRAPHY_STYLES.base.regular, color: '#4A5565' }}>Thu thêm (khi nhận hàng)</Typography>
                     <Typography sx={{ ...TYPOGRAPHY_STYLES.base.regular, color: '#101828' }}>{formatCurrency(exchangePayment.additionalCod)} đ</Typography>
                   </Stack>
                   <Stack direction="row" justifyContent="space-between" gap={1.25} sx={{ mb: '6px' }}>

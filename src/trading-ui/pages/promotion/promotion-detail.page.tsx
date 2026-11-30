@@ -28,6 +28,7 @@ import { GeneralInfoInlineForm, PromotionDetailSidebar } from './components/prom
 import { TargetInlineForm } from './components/promotion-target';
 import { usePromotionDetailData } from './hooks/use-promotion-detail-data.hook';
 import { isPromotionDraftEditable } from './utils/promotion-detail.helpers';
+import { isJavaBackend } from '@/common/config/app.config';
 
 const GeneralSectionIcon = getPromotionDetailSectionIcon('general');
 const LIFECYCLE_CONFIRM_META = {
@@ -271,19 +272,20 @@ const PromotionDetailPage: React.FC = () => {
                     </Box>
                   )}
 
-                  {/* Luôn hiển thị: KM cũ không có applicability vẫn phải cho biết
-                      nó đang chạy theo mặc định online / mọi cửa hàng. */}
-                  <Box id="promotion-section-applicability">
-                    <PromotionConfigSection
-                      id="applicability"
-                      title="Phạm vi áp dụng"
-                      action={null}
-                      isEmpty={false}
-                      emptyState={{ icon: <Settings01 size={40} color="#98A2B3" />, title: '', description: '' }}
-                    >
-                      <ApplicabilityInlineForm promotionId={promotionId ?? ''} initialApplicability={applicability?.config ?? null} editable={false} onSaved={() => refreshComponents()} />
-                    </PromotionConfigSection>
-                  </Box>
+                  {/* Thesis Java: không POS/cửa hàng — ẩn phạm vi Online/POS. */}
+                  {isJavaBackend() ? null : (
+                    <Box id="promotion-section-applicability">
+                      <PromotionConfigSection
+                        id="applicability"
+                        title="Phạm vi áp dụng"
+                        action={null}
+                        isEmpty={false}
+                        emptyState={{ icon: <Settings01 size={40} color="#98A2B3" />, title: '', description: '' }}
+                      >
+                        <ApplicabilityInlineForm promotionId={promotionId ?? ''} initialApplicability={applicability?.config ?? null} editable={false} onSaved={() => refreshComponents()} />
+                      </PromotionConfigSection>
+                    </Box>
+                  )}
 
                   {schemas.length === 0 ? (
                     <PromotionPendingConfigPanel sectionId="schemas" title="Hình thức khuyến mãi" description="Thêm ít nhất một hình thức khuyến mãi để định nghĩa cơ chế ưu đãi và phạm vi áp dụng." />

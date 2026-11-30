@@ -29,6 +29,7 @@ import { OrderTimeCustomRangeDialog, createSharedTimeFilterToolbarAction, format
 import { buildPromotionCampaignTimeParams } from './promotion-list-query.utils';
 import { PublishedPromotionStatus, type PromotionDraftStatus } from '../../apis';
 import { EmptyComponent } from '../../components/empty';
+import { isJavaBackend } from '@/common/config/app.config';
 
 const parseStatusFilter = parsePromotionCampaignLifecycleFilter;
 
@@ -159,12 +160,18 @@ const PromotionListPage: React.FC = () => {
         width: 240,
         renderCell: (row) => <PromotionSchemaListCell schemas={row.schemas ?? []} />,
       },
-      {
-        id: 'salesChannels',
-        label: 'Phạm vi áp dụng',
-        width: 200,
-        renderCell: (row) => <PromotionSalesChannelListCell channels={row.salesChannels ?? []} />,
-      },
+      ...(isJavaBackend()
+        ? []
+        : [
+            {
+              id: 'salesChannels',
+              label: 'Phạm vi áp dụng',
+              width: 200,
+              renderCell: (row: CampaignOverviewItemResponseDto) => (
+                <PromotionSalesChannelListCell channels={row.salesChannels ?? []} />
+              ),
+            } satisfies DataTableColumn<CampaignOverviewItemResponseDto>,
+          ]),
       {
         id: 'status',
         label: 'Trạng thái',
