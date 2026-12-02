@@ -8,7 +8,7 @@ import { DialogConfirmComponent } from '../../../../components/dialog';
 import { DrawerComponent } from '../../../../components/drawer/drawer.component';
 import { StepperComponent, type StepperComponentItem } from '../../../../components/stepper/stepper.component';
 import { SnackbarType, useSnackbar } from '@/hooks/use-snackbar.hook';
-import { PROMOTION_SCHEMA_SCOPE_LABEL, PROMOTION_SCHEMA_STATUS_TAG, PROMOTION_SCHEMA_TYPE_LABEL } from '../../promotion.constant';
+import { PROMOTION_SCHEMA_STATUS_TAG, PROMOTION_SCHEMA_TYPE_LABEL } from '../../promotion.constant';
 import { promotionListButtonPermission } from '../../promotion-permission.constants';
 import { formatBenefitSummary, formatConditionSummary, SchemaComponentAuthoringPanel } from '../promotion-schema-component-config-drawer';
 import { SchemaHeaderForm, type SchemaHeaderParentWindow } from '../promotion-schema-header-drawer';
@@ -300,7 +300,6 @@ export const SchemaCreationWizard = ({ open, draftId, draftStatus, parentWindow,
                         <ReviewRow label="Tên hình thức KM" value={wizard.reviewData.schema.name} />
                         <ReviewRow label="Mô tả" value={wizard.reviewData.schema.description || '-'} />
                         <ReviewRow label="Loại ưu đãi" value={PROMOTION_SCHEMA_TYPE_LABEL[wizard.reviewData.schema.schemaType] ?? wizard.reviewData.schema.schemaType} />
-                        <ReviewRow label="Phạm vi" value={PROMOTION_SCHEMA_SCOPE_LABEL[wizard.reviewData.schema.scope] ?? wizard.reviewData.schema.scope} />
                         <ReviewRow label="Hiệu lực" value={formatSchemaWindow(wizard.reviewData.schema.schemaStartsAt, wizard.reviewData.schema.schemaEndsAt)} />
                         <StackRowJustBetween gap={1}>
                           <Typography sx={{ ...TYPOGRAPHY_STYLES.sm.medium, color: '#667085', minWidth: 140 }}>Trạng thái dự kiến</Typography>
@@ -357,12 +356,8 @@ export const SchemaCreationWizard = ({ open, draftId, draftStatus, parentWindow,
                               <ReviewRow label="Trạng thái" value={getVoucherCodeStatusTag(wizard.reviewData.voucherCode.status).text} />
                               <ReviewRow label="Cập nhật" value={formatVoucherCodeDateTime(wizard.reviewData.voucherCode.updatedAt)} />
                               <ReviewRow
-                                label="Thời gian phát hành"
-                                value={`${formatVoucherCodeDateTime(wizard.reviewData.voucherCode.issuanceStartsAt)} - ${formatVoucherCodeDateTime(wizard.reviewData.voucherCode.issuanceEndsAt)}`}
-                              />
-                              <ReviewRow
-                                label="Thời gian sử dụng"
-                                value={`${formatVoucherCodeDateTime(wizard.reviewData.voucherCode.usageStartsAt)} - ${formatVoucherCodeDateTime(wizard.reviewData.voucherCode.usageEndsAt)}`}
+                                label="Thời gian áp dụng"
+                                value={`${formatVoucherCodeDateTime(wizard.reviewData.voucherCode.usageStartsAt ?? wizard.reviewData.voucherCode.issuanceStartsAt)} - ${formatVoucherCodeDateTime(wizard.reviewData.voucherCode.usageEndsAt ?? wizard.reviewData.voucherCode.issuanceEndsAt)}`}
                               />
                             </Stack>
                           ) : (

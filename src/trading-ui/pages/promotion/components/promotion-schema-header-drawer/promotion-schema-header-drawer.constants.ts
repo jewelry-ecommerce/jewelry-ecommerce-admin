@@ -5,7 +5,7 @@ export const SCHEMA_HEADER_DEFAULT_DRAFT: SchemaHeaderDraft = {
   name: '',
   description: '',
   schemaType: '',
-  scope: PromotionScope.SKU_ITEM,
+  scope: PromotionScope.SKU_ITEM, // đồ án: cố định SP lẻ, không chọn set
   costSources: [PromotionCostSource.ECOMMERCE],
   status: PromotionSchemaStatus.ENABLED,
   schemaStartsAt: '',

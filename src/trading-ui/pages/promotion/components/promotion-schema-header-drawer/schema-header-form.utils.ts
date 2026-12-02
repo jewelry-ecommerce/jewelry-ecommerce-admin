@@ -2,6 +2,7 @@ import {
   ConditionAuthoringMode,
   PromotionCostSource,
   PromotionDraftSchemaType,
+  PromotionScope,
   type CreatePromotionDraftSchemaDto,
   type PromotionDraftSchema,
   type UpdatePromotionDraftSchemaDto,
@@ -12,6 +13,9 @@ import type { SchemaHeaderDraft, SchemaHeaderParentWindow, SchemaHeaderValidatio
 
 /** Đồ án không hiển thị nguồn chi phí — luôn gửi ECOMMERCE để BE không bắt buộc chọn. */
 const THESIS_DEFAULT_COST_SOURCES: PromotionCostSource[] = [PromotionCostSource.ECOMMERCE];
+
+/** Đã bỏ set sản phẩm — luôn SKU_ITEM (khớp BE expectedScope). */
+const THESIS_DEFAULT_SCOPE = PromotionScope.SKU_ITEM;
 
 const SCHEMA_HEADER_DATE_MESSAGES = {
   START_IN_PARENT: 'Ngày bắt đầu phải nằm trong thời gian áp dụng của chương trình khuyến mãi.',
@@ -25,7 +29,7 @@ export const createSchemaHeaderDraft = (schema?: PromotionDraftSchema | null): S
     name: schema.name,
     description: schema.description ?? '',
     schemaType: schema.schemaType,
-    scope: schema.scope,
+    scope: THESIS_DEFAULT_SCOPE,
     costSources: [...THESIS_DEFAULT_COST_SOURCES],
     status: schema.status,
     schemaStartsAt: schema.schemaStartsAt ?? '',
@@ -89,7 +93,9 @@ export const buildSchemaHeaderCreatePayload = (draft: SchemaHeaderDraft): Create
   name: draft.name.trim(),
   description: draft.description.trim() || null,
   schemaType: draft.schemaType as PromotionDraftSchemaType,
-  ...(draft.schemaType === PromotionDraftSchemaType.MARKDOWN ? { scope: draft.scope } : {}),
+  ...(draft.schemaType === PromotionDraftSchemaType.MARKDOWN || draft.schemaType === PromotionDraftSchemaType.FLAT_PRICE
+    ? { scope: THESIS_DEFAULT_SCOPE }
+    : {}),
   costSources: [...THESIS_DEFAULT_COST_SOURCES],
   status: draft.status,
   conditionMode: resolveConditionModeFromSchemaType(draft.schemaType),

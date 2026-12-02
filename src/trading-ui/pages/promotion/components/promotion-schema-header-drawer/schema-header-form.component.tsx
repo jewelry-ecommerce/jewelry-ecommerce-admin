@@ -1,8 +1,8 @@
 import { Box, Stack, Typography } from '@mui/material';
 import { SelectInput, TextDateInput, TextInput } from '../../../../components/form';
 import { isoToStoredDateTime, storedDateTimeToIso } from '../../../../common/utils/date-format.util';
-import { PromotionDraftSchemaType, PromotionSchemaStatus, PromotionScope } from '../../../../apis';
-import { PROMOTION_SCHEMA_SCOPE_LABEL, PROMOTION_SCHEMA_TYPE_LABEL } from '../../promotion.constant';
+import { PromotionDraftSchemaType, PromotionSchemaStatus } from '../../../../apis';
+import { PROMOTION_SCHEMA_TYPE_LABEL } from '../../promotion.constant';
 import { SCHEMA_TYPE_OPTIONS } from './promotion-schema-header-drawer.constants';
 import type { SchemaHeaderDraft, SchemaHeaderParentWindow, SchemaHeaderValidation } from './promotion-schema-header-drawer.types';
 import { resolveEarlierStoredDateTime, resolveLaterStoredDateTime, toSchemaHeaderStoredDateTime } from './schema-header-form.utils';
@@ -18,21 +18,10 @@ interface SchemaHeaderFormProps {
   onDraftChange: (patch: Partial<SchemaHeaderDraft>) => void;
 }
 
-// File này dùng để hiển thị thông tin đầu của một schema khuyến mãi.
-// Kiến thức: scope là bề mặt tính giá; backend khóa nó sau khi schema được tạo.
-// Danh sách này phục vụ Markdown để người tạo chọn đúng loại sản phẩm trước khi lưu.
-// Sau bước chọn loại schema, giá trị sẽ đi vào create payload và không được đưa vào update payload.
-// Khái niệm:
-// - scope: phạm vi sản phẩm hoặc bề mặt tính giá mà một ưu đãi được áp dụng.
-const MARKDOWN_SCOPE_OPTIONS = [
-  { value: PromotionScope.SKU_ITEM, label: PROMOTION_SCHEMA_SCOPE_LABEL[PromotionScope.SKU_ITEM] },
-  { value: PromotionScope.BUNDLE, label: PROMOTION_SCHEMA_SCOPE_LABEL[PromotionScope.BUNDLE] },
-];
-
+/** Header schema khuyến mãi (đồ án): không chọn scope SP lẻ/set — BE luôn SKU_ITEM. */
 export const SchemaHeaderForm = ({ draft, validation, showValidation, schemaTypeDisabled = false, parentWindow, onDraftChange }: SchemaHeaderFormProps) => {
   const isEnabled = draft.status === PromotionSchemaStatus.ENABLED;
   const schemaTypeLabel = draft.schemaType ? (PROMOTION_SCHEMA_TYPE_LABEL[draft.schemaType as PromotionDraftSchemaType] ?? draft.schemaType) : '';
-  const scopeLabel = PROMOTION_SCHEMA_SCOPE_LABEL[draft.scope] ?? draft.scope;
 
   const parentStartStored = useMemo(() => toSchemaHeaderStoredDateTime(parentWindow?.startsAt), [parentWindow?.startsAt]);
   const parentEndStored = useMemo(() => toSchemaHeaderStoredDateTime(parentWindow?.endsAt), [parentWindow?.endsAt]);
@@ -78,21 +67,6 @@ export const SchemaHeaderForm = ({ draft, validation, showValidation, schemaType
             errorMessage={validation.errors.schemaType}
           />
         )}
-
-        {draft.schemaType === PromotionDraftSchemaType.MARKDOWN ? (
-          schemaTypeDisabled ? (
-            <TextInput label="Phạm vi áp dụng" value={scopeLabel} disabled />
-          ) : (
-            <SelectInput
-              label="Phạm vi áp dụng"
-              requiredMark
-              value={draft.scope}
-              onChange={(event) => onDraftChange({ scope: event.target.value as PromotionScope })}
-              options={MARKDOWN_SCOPE_OPTIONS}
-              placeholder="Chọn phạm vi áp dụng"
-            />
-          )
-        ) : null}
 
         {draft.schemaType !== PromotionDraftSchemaType.VOUCHER && (
           <Box>

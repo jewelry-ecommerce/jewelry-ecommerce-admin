@@ -92,6 +92,15 @@ const mapAuthoringItemToVoucherCode = (schemaId: string, collectionValues: Recor
   const status = item.values.status as VoucherCodeStatus;
   const visibilityDistributionPolicy = (item.values.visibilityDistributionPolicy as VoucherVisibilityDistributionPolicyDto | null | undefined) ?? null;
 
+  const applyStartsAt =
+    (typeof collectionValues.usageStartsAt === 'string' && collectionValues.usageStartsAt) ||
+    (typeof collectionValues.issuanceStartsAt === 'string' && collectionValues.issuanceStartsAt) ||
+    undefined;
+  const applyEndsAt =
+    (typeof collectionValues.usageEndsAt === 'string' && collectionValues.usageEndsAt) ||
+    (typeof collectionValues.issuanceEndsAt === 'string' && collectionValues.issuanceEndsAt) ||
+    undefined;
+
   return {
     id: item.id,
     tenantCode: '',
@@ -100,10 +109,10 @@ const mapAuthoringItemToVoucherCode = (schemaId: string, collectionValues: Recor
     normalizedCode: code,
     status,
     imageUrl: imageUrl || null,
-    issuanceStartsAt: typeof collectionValues.issuanceStartsAt === 'string' ? collectionValues.issuanceStartsAt : undefined,
-    issuanceEndsAt: typeof collectionValues.issuanceEndsAt === 'string' ? collectionValues.issuanceEndsAt : undefined,
-    usageStartsAt: typeof collectionValues.usageStartsAt === 'string' ? collectionValues.usageStartsAt : undefined,
-    usageEndsAt: typeof collectionValues.usageEndsAt === 'string' ? collectionValues.usageEndsAt : undefined,
+    usageStartsAt: applyStartsAt || undefined,
+    usageEndsAt: applyEndsAt || undefined,
+    issuanceStartsAt: applyStartsAt || undefined,
+    issuanceEndsAt: applyEndsAt || undefined,
     visibilityDistributionPolicy,
     createdAt: '',
     updatedAt: '',
@@ -121,14 +130,18 @@ const buildUpsertPayload = (itemValues: Record<string, unknown>, collectionValue
   const status = normalizedItemValues.status as VoucherCodeStatus | undefined;
   const visibilityDistributionPolicy = normalizedItemValues.visibilityDistributionPolicy as VoucherVisibilityDistributionPolicyDto | null | undefined;
 
+  // Một cửa sổ áp dụng: usage* là nguồn; sync issuance* cùng giá trị.
+  const applyStartsAt = asOptionalIsoDateTime(collectionValues.usageStartsAt) ?? asOptionalIsoDateTime(collectionValues.issuanceStartsAt);
+  const applyEndsAt = asOptionalIsoDateTime(collectionValues.usageEndsAt) ?? asOptionalIsoDateTime(collectionValues.issuanceEndsAt);
+
   return {
     code,
     status,
     imageUrl,
-    issuanceStartsAt: asOptionalIsoDateTime(collectionValues.issuanceStartsAt),
-    issuanceEndsAt: asOptionalIsoDateTime(collectionValues.issuanceEndsAt),
-    usageStartsAt: asOptionalIsoDateTime(collectionValues.usageStartsAt),
-    usageEndsAt: asOptionalIsoDateTime(collectionValues.usageEndsAt),
+    usageStartsAt: applyStartsAt,
+    usageEndsAt: applyEndsAt,
+    issuanceStartsAt: applyStartsAt,
+    issuanceEndsAt: applyEndsAt,
     visibilityDistributionPolicy: visibilityDistributionPolicy ?? null,
   };
 };
@@ -320,12 +333,12 @@ export const useVoucherCodeAuthoring = ({ draftId, schemaId, draftStatus, enable
         },
         channelsRequiredVisibilityTypes,
       );
+      const applyStartsAt = response.usageStartsAt ?? response.issuanceStartsAt ?? collectionValues.usageStartsAt ?? '';
+      const applyEndsAt = response.usageEndsAt ?? response.issuanceEndsAt ?? collectionValues.usageEndsAt ?? '';
       const nextCollectionValues: Record<string, unknown> = {
         imageUrl: response.imageUrl ?? '',
-        issuanceStartsAt: response.issuanceStartsAt ?? collectionValues.issuanceStartsAt ?? '',
-        issuanceEndsAt: response.issuanceEndsAt ?? collectionValues.issuanceEndsAt ?? '',
-        usageStartsAt: response.usageStartsAt ?? collectionValues.usageStartsAt ?? '',
-        usageEndsAt: response.usageEndsAt ?? collectionValues.usageEndsAt ?? '',
+        usageStartsAt: applyStartsAt,
+        usageEndsAt: applyEndsAt,
       };
       setItemValues(nextItemValues);
       setCollectionValues(nextCollectionValues);

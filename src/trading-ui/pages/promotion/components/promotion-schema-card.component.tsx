@@ -95,8 +95,9 @@ export const PromotionSchemaCard = ({
   const benefitSummary = formatBenefitSummary(schemaComponents?.benefit);
   const hasCondition = ![PromotionDraftSchemaType.MARKDOWN, PromotionDraftSchemaType.FLAT_PRICE].includes(schema.schemaType);
   const isVoucher = schema.schemaType === PromotionDraftSchemaType.VOUCHER;
-  const releaseWindow = isVoucher ? formatTimeWindow(voucherCode?.issuanceStartsAt, voucherCode?.issuanceEndsAt) : formatTimeWindow(schema.effectiveStartsAt, schema.effectiveEndsAt);
-  const applyWindow = isVoucher ? formatTimeWindow(voucherCode?.usageStartsAt, voucherCode?.usageEndsAt) : formatTimeWindow(schema.schemaStartsAt, schema.schemaEndsAt);
+  const applyWindow = isVoucher
+    ? formatTimeWindow(voucherCode?.usageStartsAt ?? voucherCode?.issuanceStartsAt, voucherCode?.usageEndsAt ?? voucherCode?.issuanceEndsAt)
+    : formatTimeWindow(schema.schemaStartsAt, schema.schemaEndsAt);
 
   return (
     <Box
@@ -176,7 +177,6 @@ export const PromotionSchemaCard = ({
         <TagCommonComponent content={PROMOTION_SCHEMA_STATUS_TAG[schema.status]?.text} />
       </StackRowAlignCenter>
       {schema.description ? <Typography sx={{ ...TYPOGRAPHY_STYLES.base.regular, color: '#667085' }}>Mô tả: {schema.description}</Typography> : null}
-      <Typography sx={{ ...TYPOGRAPHY_STYLES.base.regular, color: '#667085' }}>Thời gian phát hành: {releaseWindow}</Typography>
       <Typography sx={{ ...TYPOGRAPHY_STYLES.base.regular, color: '#667085' }}>Thời gian áp dụng: {applyWindow}</Typography>
       <Box
         sx={{
