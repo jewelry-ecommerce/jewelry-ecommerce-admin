@@ -6,7 +6,7 @@ export const SCHEMA_HEADER_DEFAULT_DRAFT: SchemaHeaderDraft = {
   description: '',
   schemaType: '',
   scope: PromotionScope.SKU_ITEM,
-  costSources: [],
+  costSources: [PromotionCostSource.ECOMMERCE],
   status: PromotionSchemaStatus.ENABLED,
   schemaStartsAt: '',
   schemaEndsAt: '',
@@ -26,10 +26,4 @@ export const SCHEMA_TYPE_OPTIONS: Array<{
   // { value: PromotionDraftSchemaType.GIFT_WITH_PURCHASE, label: 'Quà tặng kèm - Sắp hỗ trợ', disabled: true },
   // { value: PromotionDraftSchemaType.CASHBACK, label: 'Hoàn tiền - Sắp hỗ trợ', disabled: true },
   // { value: PromotionDraftSchemaType.PAYMENT_DISCOUNT, label: 'Giảm giá thanh toán - Sắp hỗ trợ', disabled: true },
-];
-
-export const SCHEMA_COST_SOURCE_OPTIONS: Array<{ value: PromotionCostSource; label: string }> = [
-  { value: PromotionCostSource.RETAIL, label: 'Retail' },
-  { value: PromotionCostSource.ECOMMERCE, label: 'E-commerce' },
-  { value: PromotionCostSource.CRM_CS, label: 'CRM/CS' },
 ];

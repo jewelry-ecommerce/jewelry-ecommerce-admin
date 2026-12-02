@@ -1,9 +1,9 @@
 import { Box, Stack, Typography } from '@mui/material';
-import { SelectAllInput, SelectInput, TextDateInput, TextInput } from '../../../../components/form';
+import { SelectInput, TextDateInput, TextInput } from '../../../../components/form';
 import { isoToStoredDateTime, storedDateTimeToIso } from '../../../../common/utils/date-format.util';
-import { type PromotionCostSource, PromotionDraftSchemaType, PromotionSchemaStatus, PromotionScope } from '../../../../apis';
+import { PromotionDraftSchemaType, PromotionSchemaStatus, PromotionScope } from '../../../../apis';
 import { PROMOTION_SCHEMA_SCOPE_LABEL, PROMOTION_SCHEMA_TYPE_LABEL } from '../../promotion.constant';
-import { SCHEMA_COST_SOURCE_OPTIONS, SCHEMA_TYPE_OPTIONS } from './promotion-schema-header-drawer.constants';
+import { SCHEMA_TYPE_OPTIONS } from './promotion-schema-header-drawer.constants';
 import type { SchemaHeaderDraft, SchemaHeaderParentWindow, SchemaHeaderValidation } from './promotion-schema-header-drawer.types';
 import { resolveEarlierStoredDateTime, resolveLaterStoredDateTime, toSchemaHeaderStoredDateTime } from './schema-header-form.utils';
 import React, { useMemo } from 'react';
@@ -17,9 +17,6 @@ interface SchemaHeaderFormProps {
   parentWindow?: SchemaHeaderParentWindow | null;
   onDraftChange: (patch: Partial<SchemaHeaderDraft>) => void;
 }
-
-const parseCostSourceValues = (raw: unknown): PromotionCostSource[] =>
-  (Array.isArray(raw) ? raw.map(String) : []).filter((value): value is PromotionCostSource => SCHEMA_COST_SOURCE_OPTIONS.some((option) => option.value === value));
 
 // File này dùng để hiển thị thông tin đầu của một schema khuyến mãi.
 // Kiến thức: scope là bề mặt tính giá; backend khóa nó sau khi schema được tạo.
@@ -97,16 +94,6 @@ export const SchemaHeaderForm = ({ draft, validation, showValidation, schemaType
           )
         ) : null}
 
-        <SelectAllInput
-          label="Nguồn chi phí"
-          requiredMark
-          value={draft.costSources}
-          onChange={(event) => onDraftChange({ costSources: parseCostSourceValues((event.target as EventTarget & { value: unknown }).value) })}
-          options={SCHEMA_COST_SOURCE_OPTIONS}
-          placeholder="Chọn nguồn chi phí"
-          error={showValidation && Boolean(validation.errors.costSources)}
-          errorMessage={validation.errors.costSources}
-        />
         {draft.schemaType !== PromotionDraftSchemaType.VOUCHER && (
           <Box>
             <Typography sx={{ fontSize: 14, fontWeight: 500, color: '#344054', mb: 1 }}>Thời gian áp dụng</Typography>

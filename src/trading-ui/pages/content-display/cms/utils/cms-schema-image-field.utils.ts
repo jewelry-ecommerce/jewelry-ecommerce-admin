@@ -16,7 +16,8 @@ export function isCmsSchemaImageUrlStringField(schema: CmsBlockSchemaDefinition,
 
   if (label.includes('đường dẫn hình ảnh')) return true;
   if (label.includes('hình ảnh minh họa')) return true;
-  if (label.includes('image url') || label.includes('image path')) return true;
+  if (label.includes('ảnh') || label.includes('hình ảnh')) return true;
+  if (label.includes('image url') || label.includes('image path') || label.includes('image')) return true;
 
   if (
     key.includes('imageurl') ||

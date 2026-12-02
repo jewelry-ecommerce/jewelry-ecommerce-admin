@@ -1,7 +1,17 @@
-import { ConditionAuthoringMode, PromotionDraftSchemaType, type CreatePromotionDraftSchemaDto, type PromotionDraftSchema, type UpdatePromotionDraftSchemaDto } from '../../../../apis';
+import {
+  ConditionAuthoringMode,
+  PromotionCostSource,
+  PromotionDraftSchemaType,
+  type CreatePromotionDraftSchemaDto,
+  type PromotionDraftSchema,
+  type UpdatePromotionDraftSchemaDto,
+} from '../../../../apis';
 import { isoToStoredDateTime, parseStoredDateTime } from '../../../../common/utils/date-format.util';
 import { SCHEMA_HEADER_DEFAULT_DRAFT } from './promotion-schema-header-drawer.constants';
 import type { SchemaHeaderDraft, SchemaHeaderParentWindow, SchemaHeaderValidation } from './promotion-schema-header-drawer.types';
+
+/** Đồ án không hiển thị nguồn chi phí — luôn gửi ECOMMERCE để BE không bắt buộc chọn. */
+const THESIS_DEFAULT_COST_SOURCES: PromotionCostSource[] = [PromotionCostSource.ECOMMERCE];
 
 const SCHEMA_HEADER_DATE_MESSAGES = {
   START_IN_PARENT: 'Ngày bắt đầu phải nằm trong thời gian áp dụng của chương trình khuyến mãi.',
@@ -16,7 +26,7 @@ export const createSchemaHeaderDraft = (schema?: PromotionDraftSchema | null): S
     description: schema.description ?? '',
     schemaType: schema.schemaType,
     scope: schema.scope,
-    costSources: [...(schema.costSources ?? [])],
+    costSources: [...THESIS_DEFAULT_COST_SOURCES],
     status: schema.status,
     schemaStartsAt: schema.schemaStartsAt ?? '',
     schemaEndsAt: schema.schemaEndsAt ?? '',
@@ -32,7 +42,6 @@ export const validateSchemaHeaderDraft = (draft: SchemaHeaderDraft, parentWindow
   const errors: SchemaHeaderValidation['errors'] = {};
   if (!draft.name.trim()) errors.name = 'Tên hình thức khuyến mãi không được để trống.';
   if (!draft.schemaType) errors.schemaType = 'Vui lòng chọn loại hình khuyến mãi.';
-  if (draft.costSources.length === 0) errors.costSources = 'Vui lòng chọn nguồn chi phí.';
 
   const startMs = parseIsoTimestamp(draft.schemaStartsAt);
   const endMs = parseIsoTimestamp(draft.schemaEndsAt);
@@ -81,7 +90,7 @@ export const buildSchemaHeaderCreatePayload = (draft: SchemaHeaderDraft): Create
   description: draft.description.trim() || null,
   schemaType: draft.schemaType as PromotionDraftSchemaType,
   ...(draft.schemaType === PromotionDraftSchemaType.MARKDOWN ? { scope: draft.scope } : {}),
-  costSources: [...draft.costSources],
+  costSources: [...THESIS_DEFAULT_COST_SOURCES],
   status: draft.status,
   conditionMode: resolveConditionModeFromSchemaType(draft.schemaType),
   schemaStartsAt: draft.schemaStartsAt || null,
@@ -91,7 +100,7 @@ export const buildSchemaHeaderCreatePayload = (draft: SchemaHeaderDraft): Create
 export const buildSchemaHeaderUpdatePayload = (draft: SchemaHeaderDraft): UpdatePromotionDraftSchemaDto => ({
   name: draft.name.trim(),
   description: draft.description.trim() || null,
-  costSources: [...draft.costSources],
+  costSources: [...THESIS_DEFAULT_COST_SOURCES],
   status: draft.status,
   conditionMode: resolveConditionModeFromSchemaType(draft.schemaType),
   schemaStartsAt: draft.schemaStartsAt || null,

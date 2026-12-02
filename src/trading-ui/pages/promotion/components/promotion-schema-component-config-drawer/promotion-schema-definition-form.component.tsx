@@ -1,14 +1,17 @@
 import { Box, Checkbox, Stack, Typography } from '@mui/material';
-import React, { useLayoutEffect, type ChangeEvent } from 'react';
+import React, { useLayoutEffect, useState, type ChangeEvent } from 'react';
 import { Plus, Trash01 } from '@untitledui/icons';
-import { VoucherDiscountKind, type PromotionAuthoringSchemaDefinition, type PromotionAuthoringUiSchema } from '../../../../apis';
+import { MediaVisibility, VoucherDiscountKind, type PromotionAuthoringSchemaDefinition, type PromotionAuthoringUiSchema } from '../../../../apis';
 import { CustomButton } from '../../../../components/button/custom-button';
 import type { PageButtonPermissionProps } from '../../../../permissions/page-button-permission.utils';
 import { SelectAllInput, SelectInput, TextDateInput, TextInput } from '../../../../components/form';
 import { TextFieldUpload } from '../../../../components/text-field-upload/text-field-upload.component';
 import { TYPOGRAPHY_STYLES } from '../../../../common/constant/typography.constant';
+import { getErrorMessage } from '../../../../common/utils';
 import { isoToStoredDateTime, storedDateTimeToIso } from '../../../../common/utils/date-format.util';
+import { uploadSingleImage } from '../../../../common/utils/image-upload.utils';
 import { StackRow, StackRowAlignCenterJustBetween } from '../../../../components/styled';
+import { SnackbarType, useSnackbar } from '@/hooks/use-snackbar.hook';
 import { applySchemaDefaultsToFormValues } from './schema-component-config-form.utils';
 
 export interface SchemaDefinitionImageUploadHandlers {
@@ -60,6 +63,124 @@ const joinPath = (path: readonly string[]): string => path.join('.');
 const getUiWidget = (uiSchemaNode: unknown): string | undefined => {
   if (!isRecordValue(uiSchemaNode)) return undefined;
   return typeof uiSchemaNode.widget === 'string' ? uiSchemaNode.widget : undefined;
+};
+
+const normalizeFieldKey = (key: string) => key.toLowerCase().replace(/[_-]/g, '');
+
+/** Java authoring thường trả uiSchema=null — vẫn nhận diện field ảnh để dùng TextFieldUpload. */
+const isPromotionImageUrlStringField = (
+  schema: PromotionAuthoringSchemaDefinition,
+  propertyKey: string | undefined,
+  fieldTitle: string,
+  widget: string | undefined,
+): boolean => {
+  if (schema.type !== 'string') return false;
+  if (schema.enum && schema.enum.length > 0) return false;
+  if (widget === 'image-upload') return true;
+  const key = normalizeFieldKey(propertyKey ?? '');
+  const label = fieldTitle.toLowerCase();
+  if (label.includes('ảnh') || label.includes('hình ảnh') || label.includes('image')) return true;
+  return (
+    key.includes('imageurl') ||
+    key === 'image' ||
+    key.includes('thumbnailurl') ||
+    key.includes('coverimage') ||
+    key.includes('heroimage') ||
+    key.includes('bannerimage') ||
+    key.includes('mediourl') ||
+    key.includes('avatarurl') ||
+    key.includes('iconurl')
+  );
+};
+
+const PromotionSchemaImageUploadField = ({
+  fieldTitle,
+  required,
+  value,
+  path,
+  fieldError,
+  disabled,
+  imageUpload,
+  onPathChange,
+  description,
+}: {
+  fieldTitle: string;
+  required: boolean;
+  value: unknown;
+  path: readonly string[];
+  fieldError?: string;
+  disabled?: boolean;
+  imageUpload?: SchemaDefinitionImageUploadHandlers;
+  onPathChange: (path: readonly string[], value: unknown) => void;
+  description?: string;
+}) => {
+  const { showSnackbar } = useSnackbar();
+  const [uploading, setUploading] = useState(false);
+  const imageUrl = typeof value === 'string' ? value : '';
+  const busy = Boolean(disabled || imageUpload?.uploading || uploading);
+  const uploadError = fieldError ?? imageUpload?.error ?? undefined;
+
+  const onPickFile = async (file: File) => {
+    if (imageUpload) {
+      await imageUpload.onPick(file);
+      return;
+    }
+    setUploading(true);
+    try {
+      const { asset } = await uploadSingleImage({ file, visibility: MediaVisibility.PUBLIC });
+      onPathChange(path, asset.publicUrl);
+    } catch (error) {
+      showSnackbar({ message: getErrorMessage(error) || 'Không thể upload ảnh.', type: SnackbarType.ERROR });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <Stack spacing={1}>
+      <TextFieldUpload
+        label={fieldTitle}
+        requiredMark={required}
+        value={imageUrl}
+        onChange={(nextUrl) => onPathChange(path, nextUrl)}
+        onPickFile={onPickFile}
+        onFileReject={(reason) => {
+          if (imageUpload) {
+            imageUpload.onReject(reason);
+            return;
+          }
+          showSnackbar({ message: reason, type: SnackbarType.ERROR });
+        }}
+        disabled={busy}
+        processing={imageUpload?.uploading || uploading}
+        error={Boolean(uploadError)}
+        errorMessage={uploadError ?? undefined}
+        accept="image"
+        previewMode="image"
+        hintText="Hỗ trợ mọi định dạng ảnh — tải lên sẽ gán đường dẫn công khai (tối đa 5MB)."
+      />
+      {description ? <Typography sx={{ ...TYPOGRAPHY_STYLES.xs.regular, color: '#667085' }}>{description}</Typography> : null}
+      {imageUrl ? (
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <CustomButton
+            fullWidth={false}
+            disabled={busy}
+            onClick={() => {
+              if (imageUpload) {
+                imageUpload.onClear();
+                return;
+              }
+              onPathChange(path, '');
+            }}
+            variant="outline"
+            sx={{ textTransform: 'none', color: '#344054', borderColor: '#D0D5DD', minWidth: 88, fontSize: 13 }}
+          >
+            Xóa ảnh
+          </CustomButton>
+        </Box>
+      ) : null}
+    </Stack>
+  );
 };
 
 const getChildUiSchemaNode = (uiSchemaNode: unknown, key: string): unknown => {
@@ -322,36 +443,19 @@ const SchemaField: React.FC<FieldProps> = ({
     );
   }
 
-  if (widget === 'image-upload' && schema.type === 'string' && imageUpload) {
-    const imageUrl = typeof value === 'string' ? value : '';
+  if (isPromotionImageUrlStringField(schema, propertyKey, fieldTitle, widget)) {
     return (
-      <Stack spacing={1}>
-        <TextFieldUpload
-          label={fieldTitle}
-          value={imageUrl}
-          onChange={(nextUrl) => onPathChange(path, nextUrl)}
-          onPickFile={imageUpload.onPick}
-          onFileReject={imageUpload.onReject}
-          disabled={disabled || imageUpload.uploading}
-          error={Boolean(fieldError || imageUpload.error)}
-          errorMessage={fieldError ?? imageUpload.error ?? undefined}
-          accept="image"
-          previewMode="image"
-        />
-        {imageUrl ? (
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <CustomButton
-              fullWidth={false}
-              disabled={disabled || imageUpload.uploading}
-              onClick={imageUpload.onClear}
-              variant="outline"
-              sx={{ textTransform: 'none', color: '#344054', borderColor: '#D0D5DD', minWidth: 88, fontSize: 13 }}
-            >
-              Xóa ảnh
-            </CustomButton>
-          </Box>
-        ) : null}
-      </Stack>
+      <PromotionSchemaImageUploadField
+        fieldTitle={fieldTitle}
+        required={Boolean(required)}
+        value={value}
+        path={path}
+        fieldError={fieldError}
+        disabled={disabled}
+        imageUpload={imageUpload}
+        onPathChange={onPathChange}
+        description={typeof schema.description === 'string' ? schema.description : undefined}
+      />
     );
   }
 

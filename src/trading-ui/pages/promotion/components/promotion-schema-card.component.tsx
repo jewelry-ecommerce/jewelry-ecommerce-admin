@@ -12,7 +12,7 @@ import { PermissionIconButton } from '../../../components/button';
 import { StackRow, StackRowAlignCenter, StackRowAlignCenterJustBetween } from '../../../components/styled';
 import { formatBenefitSummary, formatConditionSummary } from './promotion-schema-component-config-drawer';
 import { promotionListButtonPermission } from '../promotion-permission.constants';
-import { PROMOTION_SCHEMA_DISPLAY_STATUS_TAG, PROMOTION_SCHEMA_STATUS_TAG, PROMOTION_SCHEMA_TYPE_LABEL, canUnpublishPromotionSchema, formatPromotionCostSources } from '../promotion.constant';
+import { PROMOTION_SCHEMA_DISPLAY_STATUS_TAG, PROMOTION_SCHEMA_STATUS_TAG, PROMOTION_SCHEMA_TYPE_LABEL, canUnpublishPromotionSchema } from '../promotion.constant';
 import { TagCommonComponent } from '../../../components/tag';
 
 interface PromotionSchemaCardProps {
@@ -176,7 +176,6 @@ export const PromotionSchemaCard = ({
         <TagCommonComponent content={PROMOTION_SCHEMA_STATUS_TAG[schema.status]?.text} />
       </StackRowAlignCenter>
       {schema.description ? <Typography sx={{ ...TYPOGRAPHY_STYLES.base.regular, color: '#667085' }}>Mô tả: {schema.description}</Typography> : null}
-      <Typography sx={{ ...TYPOGRAPHY_STYLES.base.regular, color: '#667085' }}>Nguồn chi phí: {formatPromotionCostSources(schema.costSources)}</Typography>
       <Typography sx={{ ...TYPOGRAPHY_STYLES.base.regular, color: '#667085' }}>Thời gian phát hành: {releaseWindow}</Typography>
       <Typography sx={{ ...TYPOGRAPHY_STYLES.base.regular, color: '#667085' }}>Thời gian áp dụng: {applyWindow}</Typography>
       <Box
