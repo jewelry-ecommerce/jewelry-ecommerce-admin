@@ -228,6 +228,7 @@ const UserPagePermissionsPage = () => {
                     columns={columns}
                     rows={pagedRows}
                     getRowId={(row) => row.id}
+                    loading={Boolean(usersSwr.data) && usersSwr.isValidating}
                     containerSx={{ flex: 1, minHeight: 0, height: "100%" }}
                   />
                 </DataTableContentCard>

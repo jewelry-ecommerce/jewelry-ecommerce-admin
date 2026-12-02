@@ -196,6 +196,7 @@ const CustomerRequestNewsletterPage = () => {
             rows={rows}
             columns={columns}
             getRowId={(row) => row.id}
+            loading={Boolean(listSwr.data) && listSwr.isValidating}
             selectable
             selectedRowIds={selectedRowIds}
             onToggleSelectRow={(row, checked) => setSelectedRowIds((current) => (checked ? [...new Set([...current, row.id])] : current.filter((id) => id !== row.id)))}

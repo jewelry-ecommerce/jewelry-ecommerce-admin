@@ -1,5 +1,4 @@
 import { Box, LinearProgress, Stack, Typography } from '@mui/material';
-import { isJavaBackend } from '@/common/config/app.config';
 import { useEffect, useState } from 'react';
 import { File05, AlignBottom01, Upload01, InfoCircle } from '@untitledui/icons';
 import { ButtonIconContentComponent } from '../../../../components/button';
@@ -7,8 +6,6 @@ import { DialogComponent } from '../../../../components/dialog';
 import { StackRowAlignStartJustBetween } from '../../../../components/styled/stack.style';
 import { TYPOGRAPHY_STYLES } from '../../../../common/constant/typography.constant';
 import { TextFieldUpload, TEXT_FIELD_UPLOAD_ACCEPT_EXCEL } from '../../../../components/text-field-upload/text-field-upload.component';
-
-const IMPORT_ACCEPT_EXCEL_CSV = `${TEXT_FIELD_UPLOAD_ACCEPT_EXCEL},text/csv,.csv`;
 
 const ProductSpuImportStatsCard = ({
   label,
@@ -39,7 +36,7 @@ const ProductSpuImportStatsCard = ({
           <Typography sx={{ ...TYPOGRAPHY_STYLES.base.regular, color: '#1447E6' }}>{description}</Typography>
           {button && (
             <ButtonIconContentComponent
-              content={isJavaBackend() ? 'Tải file mẫu (.csv)' : 'Tải file mẫu (.xlsx)'}
+              content="Tải file mẫu (.xlsx)"
               icon={<AlignBottom01 size={20} color="#fff" />}
               onClick={onDownloadTemplate}
               sx={{
@@ -94,7 +91,7 @@ export const ProductSpuImportDialog = ({ open, onClose, submitting = false, onDo
     <DialogComponent
       maxWidth="md"
       fullWidth
-      title={isJavaBackend() ? 'Import sản phẩm từ CSV' : 'Import sản phẩm từ Excel'}
+      title="Import sản phẩm từ Excel"
       icon={<Upload01 size={20} color="#fff" />}
       open={open}
       onClose={submitting ? undefined : onClose}
@@ -104,13 +101,6 @@ export const ProductSpuImportDialog = ({ open, onClose, submitting = false, onDo
         bgcolor: 'fff',
         pt: 3,
       }}
-      // buttonStart={{
-      //   content: 'Trình quản lý tác vụ',
-      //   variant: 'outlined',
-      //   startIcon: <LayersThree01 size={16} color="#364153" />,
-      //   onClick: onOpenTaskManager,
-      //   ...productListButtonPermission('task_manager', 'Trình quản lý tác vụ', 'api_product_list'),
-      // }}
       buttonLeft={{
         content: 'Huỷ',
         variant: 'outlined',
@@ -128,7 +118,7 @@ export const ProductSpuImportDialog = ({ open, onClose, submitting = false, onDo
         {submitting && <LinearProgress sx={{ borderRadius: 1 }} />}
         <ProductSpuImportStatsCard
           label="File mẫu và hướng dẫn"
-          description={isJavaBackend() ? 'Nhập sản phẩm bằng file CSV theo mẫu.' : 'Import file theo mẫu, định dạng .xlsx / .csv.'}
+          description="Import file theo mẫu, định dạng .xlsx. Tối đa 2000 dòng mỗi lần."
           onDownloadTemplate={onDownloadTemplate}
           icon={<File05 size={20} color="#155DFC" />}
           button
@@ -145,7 +135,7 @@ export const ProductSpuImportDialog = ({ open, onClose, submitting = false, onDo
             setSelectedFile(file);
             setFileValue(file.name);
           }}
-          accept={isJavaBackend() ? 'text/csv,.csv' : IMPORT_ACCEPT_EXCEL_CSV}
+          accept={TEXT_FIELD_UPLOAD_ACCEPT_EXCEL}
           error={!!uploadError}
           errorMessage={uploadError}
           onFileReject={(reason) => {
@@ -155,7 +145,7 @@ export const ProductSpuImportDialog = ({ open, onClose, submitting = false, onDo
           }}
           previewMode="file"
           disabled={submitting}
-          hintText={isJavaBackend() ? 'csv (theo giới hạn upload của backend)' : 'xlsx, csv (tối đa 50MB)'}
+          hintText="xlsx (tối đa 50MB, tối đa 2000 dòng)"
         />
 
         <Box

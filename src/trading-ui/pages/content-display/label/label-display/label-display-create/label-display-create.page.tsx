@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { STYLE } from '@/trading-ui/adapters/library';
 import useSWR from 'swr';
-import { badgeApi, BadgeStatus, BadgeTemplateBadgeType, importExportApi, type BadgeTemplate } from '../../../../../apis';
+import { badgeApi, BadgeStatus, BadgeTemplateBadgeType, type BadgeTemplate } from '../../../../../apis';
 import { TYPOGRAPHY_STYLES } from '../../../../../common/constant/typography.constant';
 import { getErrorMessage } from '../../../../../common/utils';
 import { SelectAllInput, SelectInput, TextInput } from '../../../../../components/form';
@@ -13,10 +13,6 @@ import { formLabelSx } from '../../../../../components/form/form-field.styles';
 import { StackRow } from '../../../../../components/styled/stack.style';
 import { useSnackbar, SnackbarType } from '@/hooks/use-snackbar.hook';
 import { ROUTE_PATH } from '@/trading-ui/router/route.path';
-import { ProductSpuImportDialog } from '../../../../product/product-spu/components/product-spu-import-dialog.component';
-import { ProductSpuTaskManagerDrawer } from '../../../../product/product-spu/components/product-spu-task-manager-drawer.component';
-import { LABEL_DISPLAY_BADGE_FLOW_REFERENCE_TYPE, LABEL_DISPLAY_CREATE_SESSION_REFERENCE_TYPE, LABEL_DISPLAY_SKU_IMPORT_SAMPLE_URL } from '../label-display-sku-import.constants';
-import { useLabelDisplaySkuImportTaskManager } from '../use-label-display-sku-import-task-manager.hook';
 import { LabelDesignPreviewCell, LabelFormPageHeader } from '../../components';
 import { contentLabelDisplayButtonPermission } from '../../../content-permission.constants';
 import { badgePositionLabelVi, badgeTemplateBadgeTypeLabelVi } from '../../label-content/label-content.utils';
@@ -37,8 +33,6 @@ import {
 const LabelDisplayCreatePage = () => {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
-  /** Stable id cho phiên tạo — dùng state lazy init (không đọc ref lúc render). */
-  const [importSessionId] = useState(() => globalThis.crypto?.randomUUID?.() ?? String(Date.now())); // thêm globalThis.crypto để fix lỗi check https vs http
 
   const goList = () => {
     void navigate(ROUTE_PATH.LABEL_DISPLAY_LIST);
@@ -63,19 +57,7 @@ const LabelDisplayCreatePage = () => {
   const [selectedCollections, setSelectedCollections] = useState<LabelDisplaySelectedCollection[]>([]);
   const [selectedProducts, setSelectedProducts] = useState<LabelDisplaySelectedProduct[]>([]);
 
-  const [importOpen, setImportOpen] = useState(false);
-  const [importSubmitting, setImportSubmitting] = useState(false);
-
   const isOutOfStock = isOutOfStockLabelDisplayType(selectedBadgeType);
-
-  const skuImportTaskManager = useLabelDisplaySkuImportTaskManager({
-    selectedProducts,
-    onProductsChange: setSelectedProducts,
-    jobReference: {
-      referenceType: LABEL_DISPLAY_CREATE_SESSION_REFERENCE_TYPE,
-      referenceId: importSessionId,
-    },
-  });
 
   const badgeTemplatesSwr = useSWR(
     ['badge-templates', 'label-display', 'select-options', selectedBadgeType] as const,
@@ -159,7 +141,6 @@ const LabelDisplayCreatePage = () => {
     if (next === selectedBadgeType) return;
     setSelectedBadgeType(next);
     setSelectedLabelIds([]);
-    setImportOpen(false);
     if (isOutOfStockLabelDisplayType(next)) {
       setMinStock((current) => current ?? LABEL_DISPLAY_DEFAULT_MIN_STOCK);
     }
@@ -185,30 +166,6 @@ const LabelDisplayCreatePage = () => {
     if (scopeCollection) return 'collection';
     if (scopeProduct) return 'product';
     return 'all';
-  };
-
-  const handleStartSkuImport = async (file: File) => {
-    const formInput = buildFormInput('product');
-    const validationError = validateLabelDisplayForm(formInput, { allowEmptyProducts: true });
-    if (validationError) {
-      showSnackbar({ message: validationError.message, type: SnackbarType.ERROR });
-      return;
-    }
-
-    setImportSubmitting(true);
-    try {
-      await skuImportTaskManager.startSkuImport(file);
-      setImportOpen(false);
-      skuImportTaskManager.openTaskManager();
-      showSnackbar({
-        type: SnackbarType.SUCCESS,
-        message: 'Đã gửi file import. Theo dõi tiến trình trong Trình quản lý tác vụ.',
-      });
-    } catch (err) {
-      showSnackbar({ message: getErrorMessage(err), type: SnackbarType.ERROR });
-    } finally {
-      setImportSubmitting(false);
-    }
   };
 
   const handleSave = async () => {
@@ -237,27 +194,10 @@ const LabelDisplayCreatePage = () => {
 
     setSubmitting(true);
     try {
-      const created = (await badgeApi.postBadgeFlow(buildCreateBadgeFlowPayload(formInput, rulePart))) as {
-        campaignId?: string;
-      };
-      const createdBadgeFlowId = created?.campaignId?.trim();
-      let transferFailed = false;
-      if (createdBadgeFlowId && skuImportTaskManager.sessionHadImports) {
-        try {
-          await importExportApi.transferImportJobsReference({
-            fromReferenceType: LABEL_DISPLAY_CREATE_SESSION_REFERENCE_TYPE,
-            fromReferenceId: importSessionId,
-            toReferenceType: LABEL_DISPLAY_BADGE_FLOW_REFERENCE_TYPE,
-            toReferenceId: createdBadgeFlowId,
-          });
-        } catch (transferErr) {
-          transferFailed = true;
-          console.warn('Label Display: transfer import job reference failed', transferErr);
-        }
-      }
+      await badgeApi.postBadgeFlow(buildCreateBadgeFlowPayload(formInput, rulePart));
       showSnackbar({
-        message: transferFailed ? 'Tạo cấu hình thành công. Chưa gắn được lịch sử import vào badge-flow (có thể thử lại sau).' : 'Tạo cấu hình thành công.',
-        type: transferFailed ? SnackbarType.WARNING : SnackbarType.SUCCESS,
+        message: 'Tạo cấu hình thành công.',
+        type: SnackbarType.SUCCESS,
       });
       goList();
     } catch (err) {
@@ -418,9 +358,6 @@ const LabelDisplayCreatePage = () => {
                   onCollectionsChange={setSelectedCollections}
                   selectedProducts={selectedProducts}
                   onProductsChange={setSelectedProducts}
-                  onImportExcel={scopeProduct ? () => setImportOpen(true) : undefined}
-                  showTaskManagerButton={scopeProduct && !isOutOfStock}
-                  onOpenTaskManager={skuImportTaskManager.openTaskManager}
                 />
               </Stack>
             ) : null}
@@ -428,33 +365,6 @@ const LabelDisplayCreatePage = () => {
         </Stack>
       </Stack>
 
-      <ProductSpuImportDialog
-        open={importOpen}
-        onClose={() => setImportOpen(false)}
-        submitting={importSubmitting}
-        onDownloadTemplate={() => {
-          const link = document.createElement('a');
-          link.href = LABEL_DISPLAY_SKU_IMPORT_SAMPLE_URL;
-          link.download = 'Import_SKU_Template.xlsx';
-          link.rel = 'noopener noreferrer';
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          showSnackbar({ type: SnackbarType.SUCCESS, message: 'Đã kích hoạt tải file mẫu.' });
-        }}
-        onStartImport={handleStartSkuImport}
-      />
-
-      <ProductSpuTaskManagerDrawer
-        open={skuImportTaskManager.taskManagerOpen}
-        onClose={() => skuImportTaskManager.setTaskManagerOpen(false)}
-        jobs={skuImportTaskManager.ieJobsRes ?? { list: [], total: 0 }}
-        loading={skuImportTaskManager.taskManagerJobsLoading}
-        knownFileNames={skuImportTaskManager.importKnownFileNames}
-        applyImportJobId={skuImportTaskManager.currentImportJobId}
-        onApplyImportJob={(jobId) => void skuImportTaskManager.applyImportJobToForm(jobId)}
-        applyingJobId={skuImportTaskManager.applyingJobId}
-      />
     </Stack>
   );
 };

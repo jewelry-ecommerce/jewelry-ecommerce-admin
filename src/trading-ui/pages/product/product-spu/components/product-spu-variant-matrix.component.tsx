@@ -205,7 +205,7 @@ const ProductSpuVariantMatrixInner: FC<ProductSpuVariantMatrixProps> = ({
       {
         id: 'variant',
         label: 'Biến thể',
-        width: 200,
+        width: 132,
         sticky: 'left',
         renderCell: (row) => {
           const expanded = !collapsedGroupRowIds.has(row.id);
@@ -214,7 +214,7 @@ const ProductSpuVariantMatrixInner: FC<ProductSpuVariantMatrixProps> = ({
           const extraMediaCount = canEditLeafMedia && leafMediaUrls.length > 1 ? leafMediaUrls.length - 1 : 0;
           const canOpenMedia = !readOnly;
           return (
-            <StackRowAlignCenter sx={{ pl: row.depth * 2, minWidth: 0 }}>
+            <StackRowAlignCenter sx={{ pl: row.depth * 2, minWidth: 0, gap: 0.75 }}>
               {row.isGroup ? (
                 <Box
                   component="span"
@@ -238,8 +238,8 @@ const ProductSpuVariantMatrixInner: FC<ProductSpuVariantMatrixProps> = ({
                     }
                   }}
                   sx={{
-                    width: 26,
-                    height: 26,
+                    width: 22,
+                    height: 22,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -255,10 +255,10 @@ const ProductSpuVariantMatrixInner: FC<ProductSpuVariantMatrixProps> = ({
                     '&:hover': { bgcolor: readOnly ? undefined : 'rgba(16,24,40,0.04)' },
                   }}
                 >
-                  <IconArrowDown width={20} height={20} />
+                  <IconArrowDown width={16} height={16} />
                 </Box>
               ) : (
-                <Box sx={{ width: 26, height: 26, flexShrink: 0 }} />
+                <Box sx={{ width: 22, height: 22, flexShrink: 0 }} />
               )}
               {canEditLeafMedia ? (
                 <Box
@@ -276,8 +276,8 @@ const ProductSpuVariantMatrixInner: FC<ProductSpuVariantMatrixProps> = ({
                     }
                   }}
                   sx={{
-                    width: 64,
-                    height: 64,
+                    width: 36,
+                    height: 36,
                     borderRadius: 1,
                     flexShrink: 0,
                     overflow: 'hidden',
@@ -299,14 +299,14 @@ const ProductSpuVariantMatrixInner: FC<ProductSpuVariantMatrixProps> = ({
                       <Box
                         sx={{
                           position: 'absolute',
-                          right: 4,
-                          bottom: 4,
-                          px: 0.75,
-                          py: 0.25,
-                          borderRadius: 1,
+                          right: 2,
+                          bottom: 2,
+                          px: 0.5,
+                          py: 0.125,
+                          borderRadius: 0.75,
                           bgcolor: 'rgba(16, 24, 40, 0.80)',
                           color: '#fff',
-                          fontSize: 11,
+                          fontSize: 10,
                           fontWeight: 700,
                           lineHeight: 1.2,
                         }}

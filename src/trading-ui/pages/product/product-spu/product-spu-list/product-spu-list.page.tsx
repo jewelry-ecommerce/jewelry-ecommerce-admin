@@ -51,8 +51,6 @@ import {
   productSpuPriceRangeKeyToMinMax,
   type ProductListExportScope,
 } from '../utils/product-spu-list-query.utils';
-import { resolveProductVariationFboExportTopicConfigId } from '../utils/product-variation-fbo-export.util';
-import { downloadRemoteFile } from '../../../../common/helpers';
 import { applyProductSpuListUrlStateToScreen, buildProductSpuListSearchParams, parseProductSpuListUrlState, productSpuListUrlHasFilters } from '../utils/product-spu-list-url.utils';
 import { buildProductSpuListReturnState } from '../utils/product-spu-list-navigation.util';
 import { CategoryStatus } from '../../../../apis/category/category.enum';
@@ -461,37 +459,6 @@ const ProductSpuListPage = () => {
     [listQueryParams, resolveProductExportTopicConfigId, rows.length, selectedProductIds, showSnackbar],
   );
 
-  const handleProductVariationFboExport = useCallback(async () => {
-    if (productExportInFlightRef.current) return;
-    if (listQueryParams.approvalStatus) {
-      showSnackbar({
-        type: SnackbarType.WARNING,
-        message: 'Export chưa hỗ trợ lọc theo trạng thái duyệt. Vui lòng chuyển sang tab trạng thái sản phẩm.',
-      });
-      return;
-    }
-
-    const scope: ProductListExportScope = selectedProductIds.length ? 'selected' : 'all';
-
-    productExportInFlightRef.current = true;
-    setExportSubmitting(true);
-    try {
-      const topicConfigId = await resolveProductVariationFboExportTopicConfigId();
-      const job = await importExportApi.postExportTopicConfigs(topicConfigId, {
-        filters: buildProductExportFiltersFromListQuery(listQueryParams, scope, selectedProductIds),
-      });
-      const status = await importExportApi.waitImportExportJobFileUrl(job.jobId);
-      const fileUrl = status.fileUrl!.trim();
-      await downloadRemoteFile(fileUrl, status.fileName?.trim() || 'Danh_Muc_Vat_Tu_FBO.xlsx');
-      showSnackbar({ type: SnackbarType.SUCCESS, message: 'Đã tải file Export cho Fast FBO.' });
-    } catch (err) {
-      showSnackbar({ type: SnackbarType.ERROR, message: getErrorMessage(err) });
-    } finally {
-      productExportInFlightRef.current = false;
-      setExportSubmitting(false);
-    }
-  }, [listQueryParams, selectedProductIds, showSnackbar]);
-
   const buildApprovalReviewItems = useCallback(
     (ids: readonly string[]): ProductApprovalReviewItemRow[] =>
       ids
@@ -697,16 +664,11 @@ const ProductSpuListPage = () => {
         endIcon: <KeyboardArrowDownRounded sx={{ fontSize: 18 }} />,
         disabled: exportSubmitting,
         options: [
-          { value: 'all', label: 'Export tất cả' },
-          { value: 'current-page', label: 'Export trang hiện tại' },
-          { value: 'selected', label: 'Export sản phẩm đã chọn' },
-          { value: 'fast-fbo', label: 'Export cho Fast FBO' },
+          { value: 'all', label: 'Export tất cả (.xlsx)' },
+          { value: 'current-page', label: 'Export trang hiện tại (.xlsx)' },
+          { value: 'selected', label: 'Export sản phẩm đã chọn (.xlsx)' },
         ],
         onSelectOption: (value) => {
-          if (value === 'fast-fbo') {
-            void handleProductVariationFboExport();
-            return;
-          }
           if (value === 'all' || value === 'current-page' || value === 'selected') {
             void handleProductExport(value);
           }
@@ -727,7 +689,7 @@ const ProductSpuListPage = () => {
         onClick: () => openTaskManager(),
       },
     ],
-    [exportSubmitting, handleProductExport, handleProductVariationFboExport, handleSelectTimePreset, navigate, openTaskManager, productListReturnState, selectedFilterLabel, selectedTimeLabel],
+    [exportSubmitting, handleProductExport, handleSelectTimePreset, navigate, openTaskManager, productListReturnState, selectedFilterLabel, selectedTimeLabel],
   );
 
   const bulkToolbarPrimarySegments = useMemo((): ProductSpuListBulkToolbarSegment[] => {
@@ -1095,6 +1057,7 @@ const ProductSpuListPage = () => {
                   rows={rows}
                   columns={columns}
                   getRowId={(row) => row.id}
+                  loading={Boolean(productsSwr.data) && productsSwr.isValidating}
                   containerSx={{ flex: 1, minHeight: 0, height: '100%' }}
                   emptyTitle="Không có sản phẩm phù hợp"
                   emptyDescription="Thử đổi từ khóa tìm kiếm hoặc bộ lọc."

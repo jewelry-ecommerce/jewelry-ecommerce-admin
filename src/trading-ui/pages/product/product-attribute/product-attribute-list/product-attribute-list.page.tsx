@@ -50,7 +50,7 @@ const ProductAttributeListPage = () => {
   });
 
   // function
-  const { data, isLoading, mutate } = useSWR(
+  const { data, isLoading, isValidating, mutate } = useSWR(
     ['product/admin/attributes', screenState.page, screenState.take, screenState.search],
     () =>
       attributeApi.getAttributeList({
@@ -209,6 +209,7 @@ const ProductAttributeListPage = () => {
                   rows={rows}
                   columns={columns}
                   getRowId={(r) => r.id}
+                  loading={Boolean(data) && isValidating}
                   containerSx={{ flex: 1, minHeight: 0, height: '100%' }}
                   emptyTitle="Không có label phù hợp"
                   emptyDescription="Thử đổi từ khóa tìm kiếm hoặc bộ lọc."

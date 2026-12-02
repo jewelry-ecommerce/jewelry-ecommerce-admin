@@ -1,4 +1,5 @@
 import {
+  Box,
   Checkbox,
   Stack,
   Table,
@@ -19,6 +20,7 @@ import {
   type DataTableRowId,
   type DataTableSortDirection,
 } from "@/components/data-table/data-table.types";
+import { LoadingComponent } from "@/components/loading/loading.component";
 import { COLOR } from "@/theme/design-tokens";
 
 const HEADER_BG = "#F8FAFC";
@@ -37,6 +39,8 @@ export interface DataTableProps<TData, TSortField extends string = string> {
   containerSx?: SxProps<Theme>;
   emptyTitle?: string;
   emptyDescription?: string;
+  /** Phân trang / refetch: overlay loading trên body, giữ rows cũ. */
+  loading?: boolean;
   onSortChange?: (field: TSortField) => void;
   onToggleSelectAll?: (checked: boolean, rows: TData[]) => void;
   onToggleSelectRow?: (row: TData, checked: boolean) => void;
@@ -63,6 +67,7 @@ export const DataTable = <TData, TSortField extends string = string>({
   containerSx,
   emptyTitle = "No data",
   emptyDescription = "No records match the current filters.",
+  loading = false,
   onSortChange,
   onToggleSelectAll,
   onToggleSelectRow,
@@ -112,6 +117,7 @@ export const DataTable = <TData, TSortField extends string = string>({
   });
 
   return (
+    <Box sx={{ position: "relative", flex: 1, minHeight: 0, minWidth: 0, display: "flex", flexDirection: "column" }}>
     <TableContainer sx={{ overflow: "auto", backgroundColor: COLOR.COMMON.white, ...containerSx }}>
       <Table stickyHeader sx={{ tableLayout: "fixed", minWidth: tableMinWidth }}>
         <colgroup>
@@ -234,5 +240,24 @@ export const DataTable = <TData, TSortField extends string = string>({
         </TableBody>
       </Table>
     </TableContainer>
+    {loading ? (
+      <Box
+        aria-busy
+        aria-label="Đang tải bảng"
+        sx={{
+          position: "absolute",
+          inset: 0,
+          zIndex: 6,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          bgcolor: "rgba(255, 255, 255, 0.72)",
+          pointerEvents: "none",
+        }}
+      >
+        <LoadingComponent size="small" />
+      </Box>
+    ) : null}
+    </Box>
   );
 };

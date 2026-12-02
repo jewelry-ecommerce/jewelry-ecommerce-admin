@@ -17,8 +17,8 @@ const columns: DataTableColumn<JavaAdminOrder>[] = [
   { id: "created", label: "Đặt lúc", renderCell: row => new Date(row.placedAt).toLocaleString("vi-VN") },
 ];
 function useOrders(page: number, search: string, revision: number) {
-  const { data, error, isLoading } = useSWR(["java-orders", page, search, revision], () => javaAdminOrders(page, search, "ALL"));
-  return { rows: data?.list ?? [], total: data?.total ?? 0, error: error instanceof Error ? error.message : "", loading: isLoading };
+  const { data, error, isLoading, isValidating } = useSWR(["java-orders", page, search, revision], () => javaAdminOrders(page, search, "ALL"));
+  return { rows: data?.list ?? [], total: data?.total ?? 0, error: error instanceof Error ? error.message : "", loading: isLoading, refetching: Boolean(data) && isValidating };
 }
 export default function JavaOrdersPage() {
   const { code } = useParams(); const navigate = useNavigate();
@@ -30,7 +30,7 @@ export default function JavaOrdersPage() {
     <DataTableFilterCard><DataTableToolbar embedded searchValue={search} onSearchChange={value => { setSearch(value); setPage(1); }}
       searchPlaceholder="Tìm mã đơn, tên, số điện thoại..." actions={[{ key: "refresh", label: "Tải lại", variant: "outline",
         customNode: <CustomButton variant="outline" onClick={() => setRevision(value => value + 1)}>Tải lại</CustomButton> }]} /></DataTableFilterCard>
-    <DataTableContentCard><DataTable rows={result.rows} columns={columns} getRowId={row => row.id}
+    <DataTableContentCard><DataTable rows={result.rows} columns={columns} getRowId={row => row.id} loading={result.refetching}
       onRowClick={row => setSelected(row.code)} emptyTitle={result.loading ? "Đang tải..." : "Không có đơn hàng"}
       emptyDescription={result.error ? "Không thể tải đơn hàng. Vui lòng thử lại." : "Đơn đặt trên website sẽ xuất hiện tại đây."} /></DataTableContentCard>
     <DataTablePagination page={page} pageSize={JAVA_OPERATIONS.pageSize} totalItems={result.total}

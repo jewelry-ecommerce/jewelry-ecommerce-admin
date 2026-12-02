@@ -273,6 +273,7 @@ export function useCollectionDetailState({ initialHeader }: UseCollectionDetailS
   }, [removeRowsFromDraft, selectedRowIds]);
 
   return {
+    collection,
     header,
     isLoading,
     isMutating,

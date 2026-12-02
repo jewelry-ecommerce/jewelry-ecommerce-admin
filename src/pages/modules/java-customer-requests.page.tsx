@@ -44,7 +44,7 @@ export default function JavaCustomerRequestsPage() {
       </TextField>
       <CustomButton variant="primary" disabled={!selected.length || busy} onClick={() => void save()}>Cập nhật {selected.length} yêu cầu</CustomButton>
     </Stack>
-    <DataTableContentCard><DataTable rows={result.data?.list ?? []} columns={columns} getRowId={row => row.id} selectable selectedRowIds={selected}
+    <DataTableContentCard><DataTable rows={result.data?.list ?? []} columns={columns} getRowId={row => row.id} loading={Boolean(result.data) && result.isValidating} selectable selectedRowIds={selected}
       onToggleSelectAll={(checked, rows) => setSelected(checked ? rows.map(row => row.id) : [])}
       onToggleSelectRow={(row, checked) => setSelected(previous => checked ? [...previous, row.id] : previous.filter(id => id !== row.id))}
       emptyTitle={result.isLoading ? "Đang tải..." : "Chưa có yêu cầu"} emptyDescription="Yêu cầu từ client sẽ xuất hiện tại đây." /></DataTableContentCard>

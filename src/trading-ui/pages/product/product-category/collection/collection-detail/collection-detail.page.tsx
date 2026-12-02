@@ -213,6 +213,7 @@ const CollectionDetailPage = () => {
                 rows={d.pagedRows}
                 columns={columns}
                 getRowId={(r) => r.id}
+                loading={Boolean(d.collection) && d.isValidating}
                 selectable
                 selectedRowIds={d.selectedRowIds}
                 onToggleSelectAll={(checked, rows) => d.setSelectedRowIds(checked ? rows.map((r) => r.id) : [])}

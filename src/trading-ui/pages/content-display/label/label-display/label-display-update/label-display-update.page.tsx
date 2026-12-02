@@ -1,7 +1,7 @@
 import { Stack } from '@mui/material';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { STYLE } from '@/trading-ui/adapters/library';
 import useSWR from 'swr';
 import { badgeApi, BadgeCampaignStatus, BadgeStatus, BadgeTemplateBadgeType, type BadgeActivateViolationError, type BadgeTemplate, type UpdateBadgeFlowDto } from '../../../../../apis';
@@ -26,10 +26,6 @@ import {
   type LabelDisplayFormPayloadInput,
   validateLabelDisplayForm,
 } from '../label-display.utils';
-import { LABEL_DISPLAY_BADGE_FLOW_REFERENCE_TYPE, LABEL_DISPLAY_SKU_IMPORT_SAMPLE_URL } from '../label-display-sku-import.constants';
-import { useLabelDisplaySkuImportTaskManager } from '../use-label-display-sku-import-task-manager.hook';
-import { ProductSpuImportDialog } from '../../../../product/product-spu/components/product-spu-import-dialog.component';
-import { ProductSpuTaskManagerDrawer } from '../../../../product/product-spu/components/product-spu-task-manager-drawer.component';
 
 const pickDisplayComparable = (input: LabelDisplayFormPayloadInput) => ({
   name: input.name.trim(),
@@ -79,7 +75,6 @@ const buildPartialUpdatePayload = (
 
 const LabelDisplayUpdatePage = () => {
   const { displayId = '' } = useParams<{ displayId: string }>();
-  const location = useLocation();
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
 
@@ -122,54 +117,15 @@ const LabelDisplayUpdatePage = () => {
   const [selectedCollections, setSelectedCollections] = useState<LabelDisplaySelectedCollection[]>([]);
   const [selectedProducts, setSelectedProducts] = useState<LabelDisplaySelectedProduct[]>([]);
 
-  const [importOpen, setImportOpen] = useState(false);
-  const [importSubmitting, setImportSubmitting] = useState(false);
-
-  const jobReference = useMemo(
-    () =>
-      displayId
-        ? {
-            referenceType: LABEL_DISPLAY_BADGE_FLOW_REFERENCE_TYPE,
-            referenceId: displayId,
-          }
-        : null,
-    [displayId],
-  );
-
-  const {
-    taskManagerOpen,
-    setTaskManagerOpen,
-    openTaskManager,
-    mergeImportKnownFileNames,
-    importKnownFileNames,
-    ieJobsRes,
-    taskManagerJobsLoading,
-    startSkuImport,
-    currentImportJobId,
-    applyImportJobToForm,
-    applyingJobId,
-  } = useLabelDisplaySkuImportTaskManager({
-    selectedProducts,
-    onProductsChange: setSelectedProducts,
-    jobReference,
-  });
-
   const detailSwr = useSWR(displayId ? (['badge-flow-detail', displayId] as const) : null, () => badgeApi.getDetailBadgeFlow(displayId), {
     revalidateOnFocus: false,
     revalidateOnMount: true,
-    refreshInterval: (data) => {
-      const status = (data?.skuImportJob as { status?: string } | undefined)?.status;
-      return status === 'PROCESSING' || status === 'PENDING' ? 2500 : 0;
-    },
   });
 
   const detail = detailSwr.data;
-  const skuImportJobStatus = (detail?.skuImportJob as { status?: string } | undefined)?.status;
-  const isSkuImportProcessing = skuImportJobStatus === 'PROCESSING' || skuImportJobStatus === 'PENDING';
   const isActiveCampaign = detail?.status === BadgeCampaignStatus.ACTIVE;
   const inputsDisabled = isActiveCampaign;
   const isOutOfStock = isOutOfStockLabelDisplayType(selectedBadgeType);
-  const canImportSkuExcel = scopeProduct && !isOutOfStock && !inputsDisabled;
 
   useEffect(() => {
     if (!detail?.isSystemGenerated || !displayId) return;
@@ -179,17 +135,6 @@ const LabelDisplayUpdatePage = () => {
     });
     void navigate(getLabelDisplayDetailPath(displayId), { replace: true });
   }, [detail?.isSystemGenerated, displayId, navigate, showSnackbar]);
-
-  useEffect(() => {
-    const state = location.state as {
-      openTaskManager?: boolean;
-      importKnownFileNames?: Record<string, string>;
-    } | null;
-    if (!state?.openTaskManager) return;
-    openTaskManager();
-    if (state.importKnownFileNames) mergeImportKnownFileNames(state.importKnownFileNames);
-    void navigate(location.pathname, { replace: true, state: null });
-  }, [location.pathname, location.state, navigate, mergeImportKnownFileNames, openTaskManager]);
 
   const badgeTemplatesSwr = useSWR(
     ['badge-templates', 'label-display', 'select-options', selectedBadgeType] as const,
@@ -304,7 +249,6 @@ const LabelDisplayUpdatePage = () => {
     if (next === selectedBadgeType) return;
     setSelectedBadgeType(next);
     setSelectedLabelIds([]);
-    setImportOpen(false);
     if (isOutOfStockLabelDisplayType(next)) {
       setMinStock((current) => current ?? LABEL_DISPLAY_DEFAULT_MIN_STOCK);
     }
@@ -345,30 +289,6 @@ const LabelDisplayUpdatePage = () => {
     activeFrom: activeFrom?.toDate() ?? null,
     activeTo: activeTo?.toDate() ?? null,
   });
-
-  const handleStartSkuImport = async (file: File) => {
-    const formInput = buildFormInput('product');
-    const validationError = validateLabelDisplayForm(formInput, { allowEmptyProducts: true });
-    if (validationError) {
-      showSnackbar({ message: validationError.message, type: SnackbarType.ERROR });
-      return;
-    }
-
-    setImportSubmitting(true);
-    try {
-      await startSkuImport(file);
-      setImportOpen(false);
-      openTaskManager();
-      showSnackbar({
-        type: SnackbarType.SUCCESS,
-        message: 'Đã gửi file import. Theo dõi tiến trình trong Trình quản lý tác vụ.',
-      });
-    } catch (err) {
-      showSnackbar({ message: getErrorMessage(err), type: SnackbarType.ERROR });
-    } finally {
-      setImportSubmitting(false);
-    }
-  };
 
   const handleSave = async () => {
     if (!initialSnapshot) return;
@@ -516,41 +436,9 @@ const LabelDisplayUpdatePage = () => {
             onCollectionsChange={setSelectedCollections}
             selectedProducts={selectedProducts}
             onProductsChange={setSelectedProducts}
-            onImportExcel={canImportSkuExcel ? () => setImportOpen(true) : undefined}
-            showTaskManagerButton={canImportSkuExcel}
-            onOpenTaskManager={openTaskManager}
-            isSkuImportProcessing={isSkuImportProcessing}
           />
         </Stack>
       </Stack>
-
-      <ProductSpuImportDialog
-        open={importOpen}
-        onClose={() => setImportOpen(false)}
-        submitting={importSubmitting}
-        onDownloadTemplate={() => {
-          const link = document.createElement('a');
-          link.href = LABEL_DISPLAY_SKU_IMPORT_SAMPLE_URL;
-          link.download = 'Import_SKU_Template.xlsx';
-          link.rel = 'noopener noreferrer';
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          showSnackbar({ type: SnackbarType.SUCCESS, message: 'Đã kích hoạt tải file mẫu.' });
-        }}
-        onStartImport={handleStartSkuImport}
-      />
-
-      <ProductSpuTaskManagerDrawer
-        open={taskManagerOpen}
-        onClose={() => setTaskManagerOpen(false)}
-        jobs={ieJobsRes ?? { list: [], total: 0 }}
-        loading={taskManagerJobsLoading}
-        knownFileNames={importKnownFileNames}
-        applyImportJobId={currentImportJobId}
-        onApplyImportJob={(jobId) => void applyImportJobToForm(jobId)}
-        applyingJobId={applyingJobId}
-      />
 
       <LabelActivateViolationDialog
         open={violationDialog.open}

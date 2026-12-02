@@ -21,7 +21,7 @@ export default function JavaLabelFlowsPage() {
     {result.error && <Alert severity="error">{result.error instanceof Error ? result.error.message : "Không thể tải cấu hình."}</Alert>}
     <DataTableFilterCard><DataTableToolbar searchValue="" onSearchChange={() => undefined} embedded searchPlaceholder="Tìm kiếm hiện chưa khả dụng"
       actions={[{ key: "create", label: "Tạo cấu hình", variant: "primary", onClick: () => setCreating(true) }]} /></DataTableFilterCard>
-    <DataTableContentCard><DataTable rows={result.data?.list ?? []} columns={columns} getRowId={row => row.id} onRowClick={setSelected}
+    <DataTableContentCard><DataTable rows={result.data?.list ?? []} columns={columns} getRowId={row => row.id} loading={Boolean(result.data) && result.isValidating} onRowClick={setSelected}
       emptyTitle={result.isLoading ? "Đang tải..." : "Chưa có cấu hình nhãn"} emptyDescription="Tạo mẫu nhãn trước, sau đó chọn phạm vi áp dụng tại đây." /></DataTableContentCard>
     <DataTablePagination page={page} pageSize={take} totalItems={result.data?.total ?? 0} onPageChange={setPage} onPageSizeChange={value => { setTake(value); setPage(1); }} />
     <Dialog open={creating || Boolean(selected)} onClose={close} maxWidth="lg" fullWidth><DialogTitle>{creating ? "Tạo cấu hình nhãn" : "Chỉnh sửa cấu hình nhãn"}</DialogTitle>

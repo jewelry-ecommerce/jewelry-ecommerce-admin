@@ -88,7 +88,7 @@ const PromotionListPage: React.FC = () => {
     setPage(1);
   }, []);
 
-  const { data, isLoading, mutate } = useSWR(
+  const { data, isLoading, isValidating, mutate } = useSWR(
     [
       'promotion/promotion-campaigns',
       page,
@@ -298,6 +298,7 @@ const PromotionListPage: React.FC = () => {
                       rows={campaigns}
                       columns={columns}
                       getRowId={(row) => row.id}
+                      loading={Boolean(data) && isValidating}
                       tableMinWidth={1300}
                       containerSx={{ flex: 1, minHeight: 0, height: '100%' }}
                       emptyTitle="Không tìm thấy chương trình khuyến mãi nào phù hợp"

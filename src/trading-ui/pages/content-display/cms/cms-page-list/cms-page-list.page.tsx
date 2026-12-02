@@ -43,7 +43,7 @@ const CmsPageListPage = () => {
   // function
   const resolvedDisplayStatus = screenState.displayStatus || undefined;
 
-  const { data, isLoading, mutate } = useSWR(
+  const { data, isLoading, isValidating, mutate } = useSWR(
     ['cms/admin/pages', screenState.page, screenState.take, screenState.search ?? '', resolvedDisplayStatus ?? ''] as const,
     () =>
       cmsApi.getPageList({
@@ -244,7 +244,7 @@ const CmsPageListPage = () => {
                     bgcolor: '#FFFFFF',
                   }}
                 >
-                  <DataTable columns={columns} rows={rows} getRowId={(row) => row.id} containerSx={{ flex: 1, minHeight: 0, height: '100%' }} />
+                  <DataTable columns={columns} rows={rows} getRowId={(row) => row.id} loading={Boolean(data) && isValidating} containerSx={{ flex: 1, minHeight: 0, height: '100%' }} />
                 </Stack>
                 <DataTablePagination
                   page={screenState.page}
