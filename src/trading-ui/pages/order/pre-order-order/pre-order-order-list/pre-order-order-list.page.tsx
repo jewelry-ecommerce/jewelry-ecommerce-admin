@@ -581,6 +581,7 @@ const PreOrderOrderListPage = () => {
               rows={rows}
               columns={columns}
               getRowId={(row) => row.id}
+              loading={Boolean(listSwr.data) && listSwr.isValidating}
               selectable
               selectedRowIds={selectedRowIds}
               onToggleSelectAll={(checked) => setSelectedRowIds(checked ? rows.map((row) => row.id) : [])}

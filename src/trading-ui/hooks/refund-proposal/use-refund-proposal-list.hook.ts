@@ -61,7 +61,7 @@ export const useRefundProposalList = ({ initialAdvancedFilters, pageSize }: { in
   }, [activeStatus, appliedAdvancedFilters, currentPageSize, page, searchValue, sortDirection, sortField]);
 
   const requestParamsKey = useMemo(() => JSON.stringify(requestParams), [requestParams]);
-  const { data, error, isLoading, mutate } = useSWR([REFUND_PROPOSAL_LIST_SWR_KEY, requestParamsKey] as const, async () => await getRefundProposalList(requestParams), {
+  const { data, error, isLoading, isValidating, mutate } = useSWR([REFUND_PROPOSAL_LIST_SWR_KEY, requestParamsKey] as const, async () => await getRefundProposalList(requestParams), {
     revalidateOnFocus: false,
     keepPreviousData: true,
   });
@@ -163,6 +163,7 @@ export const useRefundProposalList = ({ initialAdvancedFilters, pageSize }: { in
     rows,
     totalItems,
     isLoading,
+    listRefetching: Boolean(data) && isValidating,
     statusTabs,
     handleSortChange,
     handleToggleSelectRow,

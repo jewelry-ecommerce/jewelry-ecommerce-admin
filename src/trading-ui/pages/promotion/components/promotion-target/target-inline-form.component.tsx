@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { isJavaBackend } from '@/common/config/app.config';
 import { CircularProgress, Stack, Typography } from '@mui/material';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
-import { LayersThree01, Plus, Upload01 } from '@untitledui/icons';
+import { Plus } from '@untitledui/icons';
 import useSWR from 'swr';
 import { categoryApi, collectionApi, promotionApi, TargetDiscountStateFilter, type PromotionTargetConfigV1, type PromotionTargetSkuItemDto, TargetConfigType } from '../../../../apis';
 import { CategoryStatus } from '../../../../apis/category/category.enum';
@@ -14,10 +14,7 @@ import { SnackbarType, useSnackbar } from '@/hooks/use-snackbar.hook';
 import { TYPOGRAPHY_STYLES } from '../../../../common/constant/typography.constant';
 import { LabelDisplayAddProductDialog } from '../../../content-display/label/label-display/components';
 import type { LabelDisplaySelectedProduct } from '../../../content-display/label/label-display/label-display.interface';
-import { LABEL_DISPLAY_SKU_IMPORT_SAMPLE_URL } from '../../../content-display/label/label-display/label-display-sku-import.constants';
 import { loadProductsFromBadgeSkuImportJob } from '../../../content-display/label/label-display/label-display-sku-import-result.util';
-import { ProductSpuImportDialog } from '../../../product/product-spu/components/product-spu-import-dialog.component';
-import { ProductSpuTaskManagerDrawer } from '../../../product/product-spu/components/product-spu-task-manager-drawer.component';
 import { findCategoryInTree } from '../../../product/product-spu/utils/product-spu-category-tree.utils';
 import {
   PROMOTION_TARGET_MODE_LABEL,
@@ -32,7 +29,6 @@ import {
   type PromotionTargetFormValues,
 } from '../../promotion.constant';
 import { promotionListButtonPermission } from '../../promotion-permission.constants';
-import { usePromotionSkuImportTaskManager } from '../../hooks/use-promotion-sku-import-task-manager.hook';
 import { ReadonlyField } from '../promotion-general/promotion-readonly-field.component';
 import { PromotionSkuPickerSection, PromotionSkuProductList, SkuProductThumbnail, getProductScopeKey } from './promotion-selected-sku-list.component';
 import {
@@ -69,12 +65,8 @@ export const TargetInlineForm = ({
   const [showValidation, setShowValidation] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [excludedPickerOpen, setExcludedPickerOpen] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
-  const [importSubmitting, setImportSubmitting] = useState(false);
   const [appliedImportSuccessCount, setAppliedImportSuccessCount] = useState<number | null>(null);
   const showUploadBatch = Boolean(normalizeUploadBatchId(values.uploadBatchId));
-  /** Chỉ poll IE khi đang import / mở dialog — không fetch jobs chỉ vì đã có uploadBatchId. */
-  const shouldTrackImportJobs = importOpen || importSubmitting;
 
   const hydrateUploadBatchId = useMemo(() => {
     if (initialTarget?.type !== TargetConfigType.UPLOAD_FILE) return null;
@@ -117,34 +109,6 @@ export const TargetInlineForm = ({
     showSnackbar({ type: SnackbarType.WARNING, message });
   }, [hydrateUploadBatchError, hydrateUploadBatchId, showSnackbar]);
 
-  const handleSkuImportApplied = useCallback((result: { jobId: string; products: LabelDisplaySelectedProduct[]; successRows: number }) => {
-    setShowValidation(false);
-    setAppliedImportSuccessCount(result.successRows);
-    setImportedProducts(result.products);
-    setValues((current) => ({
-      ...current,
-      uploadBatchId: result.jobId,
-    }));
-  }, []);
-
-  const {
-    topicConfigId,
-    taskManagerOpen,
-    setTaskManagerOpen,
-    openTaskManager,
-    importKnownFileNames,
-    ieJobsRes,
-    taskManagerJobsLoading,
-    hasActiveImportJob,
-    startSkuImport,
-    currentImportJobId,
-    applyImportJobToForm,
-    applyingJobId,
-  } = usePromotionSkuImportTaskManager({
-    trackJobs: shouldTrackImportJobs,
-    promotionDraftId: promotionId,
-    onApplied: handleSkuImportApplied,
-  });
   const manualSkuIds = values.targetType === TargetConfigType.MANUAL ? values.skuIds : [];
   const excludedSkuIds = values.excludedSkuIds;
   const shouldLoadCategories = editable || initialTarget?.type === TargetConfigType.CATEGORY;
@@ -231,34 +195,6 @@ export const TargetInlineForm = ({
     );
     setSelectedExcludedProducts((current) => current.filter((product) => product.productVariantId !== skuId && product.skuCode !== skuId));
   };
-
-  const handleStartSkuImport = useCallback(
-    async (file: File) => {
-      if (!topicConfigId) {
-        showSnackbar({
-          type: SnackbarType.ERROR,
-          message: 'Chưa có cấu hình import (topic-config). Vui lòng thử lại sau.',
-        });
-        return;
-      }
-
-      setImportSubmitting(true);
-      try {
-        await startSkuImport(file);
-        setImportOpen(false);
-        openTaskManager();
-        showSnackbar({
-          type: SnackbarType.SUCCESS,
-          message: 'Đã gửi file import. Theo dõi tiến trình trong Trình quản lý tác vụ.',
-        });
-      } catch (error) {
-        showSnackbar({ message: getErrorMessage(error), type: SnackbarType.ERROR });
-      } finally {
-        setImportSubmitting(false);
-      }
-    },
-    [openTaskManager, showSnackbar, startSkuImport, topicConfigId],
-  );
 
   const save = async () => {
     if (!editable || saving) return;
@@ -444,21 +380,6 @@ export const TargetInlineForm = ({
                 onClick={() => setPickerOpen(true)}
                 {...promotionListButtonPermission('edit', 'Thêm biến thể', 'api_promotion_draft_update')}
               />
-              <ButtonIconContentComponent
-                icon={<Upload01 size={20} color="#737373" />}
-                content="Tải lên file"
-                disabled={isJavaBackend()}
-                onClick={() => setImportOpen(true)}
-                {...promotionListButtonPermission('edit', 'Tải lên file', 'api_promotion_draft_update')}
-              />
-              {hasActiveImportJob || importSubmitting || currentImportJobId || normalizeUploadBatchId(values.uploadBatchId) ? (
-                <ButtonIconContentComponent
-                  icon={<LayersThree01 size={20} color="#737373" />}
-                  content="Trình quản lý tác vụ"
-                  onClick={openTaskManager}
-                  {...promotionListButtonPermission('edit', 'Trình quản lý tác vụ', 'api_promotion_draft_update')}
-                />
-              ) : null}
             </StackRow>
             <StackRowAlignCenter gap={0.5}>
               <Typography sx={{ ...TYPOGRAPHY_STYLES.base.regular, color: '#6B7280' }}>Đã chọn:</Typography>
@@ -580,32 +501,6 @@ export const TargetInlineForm = ({
           setSelectedExcludedProducts(products);
           setField('excludedSkuIds', [...new Set(products.map((product) => product.productVariantId).filter(Boolean))]);
         }}
-      />
-      <ProductSpuImportDialog
-        open={importOpen}
-        onClose={() => setImportOpen(false)}
-        submitting={importSubmitting}
-        onDownloadTemplate={() => {
-          const link = document.createElement('a');
-          link.href = LABEL_DISPLAY_SKU_IMPORT_SAMPLE_URL;
-          link.download = 'file-mau-import-sku-label.xlsx';
-          link.rel = 'noopener noreferrer';
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          showSnackbar({ type: SnackbarType.SUCCESS, message: 'Đã kích hoạt tải file mẫu.' });
-        }}
-        onStartImport={handleStartSkuImport}
-      />
-      <ProductSpuTaskManagerDrawer
-        open={taskManagerOpen}
-        onClose={() => setTaskManagerOpen(false)}
-        jobs={{ list: ieJobsRes?.list ?? [], total: ieJobsRes?.total ?? ieJobsRes?.list?.length ?? 0 }}
-        loading={taskManagerJobsLoading}
-        knownFileNames={importKnownFileNames}
-        applyImportJobId={currentImportJobId}
-        applyingJobId={applyingJobId}
-        onApplyImportJob={(jobId) => void applyImportJobToForm(jobId)}
       />
     </Stack>
   );

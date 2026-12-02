@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import React, { useState } from 'react';
 import { TYPOGRAPHY_STYLES } from '../../common/constant/typography.constant';
 import { CheckboxComponent } from '../check-box/check-box.element';
+import { LoadingComponent } from '../loading/loading.component';
 import { DataTableExpandSpacer, DataTableExpandToggle } from './data-table-expand-toggle';
 import { DataTableLeadingCellContent } from './data-table-leading-cell';
 import {
@@ -31,6 +32,8 @@ interface DataTableProps<TData, TSortField extends string = string> {
   containerSx?: SxProps<Theme>;
   emptyTitle?: string;
   emptyDescription?: string;
+  /** Phân trang / refetch: overlay loading trên body, giữ rows cũ (keepPreviousData). */
+  loading?: boolean;
   onSortChange?: (field: TSortField) => void;
   onToggleSelectAll?: (checked: boolean, rows: TData[]) => void;
   onToggleSelectRow?: (row: TData, checked: boolean) => void;
@@ -66,6 +69,7 @@ export const DataTable = <TData, TSortField extends string = string>({
   containerSx,
   emptyTitle = 'Không có dữ liệu',
   emptyDescription = 'Không tìm thấy bản ghi phù hợp.',
+  loading = false,
   onSortChange,
   onToggleSelectAll,
   onToggleSelectRow,
@@ -293,6 +297,7 @@ export const DataTable = <TData, TSortField extends string = string>({
   const BodyWrapper = components?.BodyWrapper ?? React.Fragment;
 
   return (
+    <Box sx={{ position: 'relative', flex: 1, minHeight: 0, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
     <TableContainer sx={{ overflow: 'auto', backgroundColor: '#FFFFFF', ...containerSx }}>
       <Table stickyHeader sx={{ tableLayout: 'fixed', ...(fillContainerWidth ? { width: '100%', minWidth: 0 } : { minWidth: tableMinWidth }) }}>
         {renderColGroup()}
@@ -378,5 +383,24 @@ export const DataTable = <TData, TSortField extends string = string>({
         </TableBody>
       </Table>
     </TableContainer>
+    {loading ? (
+      <Box
+        aria-busy
+        aria-label="Đang tải bảng"
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 6,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          bgcolor: 'rgba(255, 255, 255, 0.72)',
+          pointerEvents: 'none',
+        }}
+      >
+        <LoadingComponent size="small" />
+      </Box>
+    ) : null}
+    </Box>
   );
 };

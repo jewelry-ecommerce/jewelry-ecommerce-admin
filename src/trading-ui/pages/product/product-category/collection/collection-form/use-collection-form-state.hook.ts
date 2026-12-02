@@ -47,6 +47,7 @@ export function useCollectionFormState({ mode, collectionId }: UseCollectionForm
   const {
     data: collection,
     isLoading,
+    isValidating,
     mutate,
   } = useSWR<Collection | null>(isEdit && collectionId ? buildCollectionDetailKey(collectionId) : null, () => (collectionId ? collectionApi.getCollectionDetail(collectionId) : null), {
     revalidateOnFocus: false,
@@ -240,6 +241,7 @@ export function useCollectionFormState({ mode, collectionId }: UseCollectionForm
     collection,
     brandId,
     isLoading: isEdit && isLoading,
+    isValidating,
     isMutating,
     setIsMutating,
     mutate,

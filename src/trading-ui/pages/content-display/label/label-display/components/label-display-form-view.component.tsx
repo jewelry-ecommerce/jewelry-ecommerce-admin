@@ -1,4 +1,4 @@
-import { Alert, Box, Stack, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import type { Dayjs } from 'dayjs';
 import { BadgeCampaignStatus, type BadgeTemplateBadgeType, type BadgeTemplate } from '../../../../../apis/badge';
@@ -52,10 +52,6 @@ export type LabelDisplayFormViewProps = {
   onCollectionsChange?: (rows: LabelDisplaySelectedCollection[]) => void;
   selectedProducts: LabelDisplaySelectedProduct[];
   onProductsChange?: (rows: LabelDisplaySelectedProduct[]) => void;
-  onImportExcel?: () => void;
-  showTaskManagerButton?: boolean;
-  onOpenTaskManager?: () => void;
-  isSkuImportProcessing?: boolean;
 };
 
 export const LabelDisplayFormView = ({
@@ -95,10 +91,6 @@ export const LabelDisplayFormView = ({
   onCollectionsChange,
   selectedProducts,
   onProductsChange,
-  onImportExcel,
-  showTaskManagerButton,
-  onOpenTaskManager,
-  isSkuImportProcessing = false,
 }: LabelDisplayFormViewProps) => {
   const fieldsDisabled = viewMode || inputsDisabled;
 
@@ -225,9 +217,6 @@ export const LabelDisplayFormView = ({
 
       {!isOutOfStock ? (
         <Stack sx={{ flex: { xs: '1 1 auto', md: '1 1 0%' }, minWidth: 0, minHeight: 0, gap: 1.5 }}>
-          {!viewMode && isSkuImportProcessing ? (
-            <Alert severity="info">File import biến thể đang được xử lý. Danh sách sản phẩm sẽ cập nhật tự động khi hoàn tất — theo dõi thêm trong Trình quản lý tác vụ.</Alert>
-          ) : null}
           <LabelDisplayScopePanel
             viewMode={viewMode}
             scopeAll={scopeAll}
@@ -249,9 +238,6 @@ export const LabelDisplayFormView = ({
             onCollectionsChange={onCollectionsChange ?? (() => undefined)}
             selectedProducts={selectedProducts}
             onProductsChange={onProductsChange ?? (() => undefined)}
-            onImportExcel={viewMode ? undefined : onImportExcel}
-            showTaskManagerButton={viewMode ? false : showTaskManagerButton}
-            onOpenTaskManager={viewMode ? undefined : onOpenTaskManager}
           />
         </Stack>
       ) : null}

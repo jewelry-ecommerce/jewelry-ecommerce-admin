@@ -464,6 +464,7 @@ const LabelContentListPage = () => {
                   rows={tableRows}
                   columns={columns}
                   getRowId={(r) => r.id}
+                  loading={Boolean(listSwr.data) && listSwr.isValidating}
                   containerSx={{ flex: 1, minHeight: 0, height: '100%' }}
                   emptyTitle="Không có label phù hợp"
                   emptyDescription="Thử đổi từ khóa tìm kiếm hoặc bộ lọc."

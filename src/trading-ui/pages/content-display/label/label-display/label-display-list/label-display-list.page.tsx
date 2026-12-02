@@ -336,6 +336,7 @@ const LabelDisplayListPage = () => {
                 rows={rows}
                 columns={columns}
                 getRowId={(row) => row.id}
+                loading={Boolean(listSwr.data) && listSwr.isValidating}
                 containerSx={{ flex: 1, minHeight: 0, height: '100%' }}
                 emptyTitle="Không có cấu hình phù hợp"
                 emptyDescription="Thử đổi từ khóa tìm kiếm hoặc bộ lọc."

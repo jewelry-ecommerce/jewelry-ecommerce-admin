@@ -77,7 +77,7 @@ const ProductSetListPage = () => {
   const taskManagerLoading = taskManagerOpen && (topicConfigs === undefined || (Boolean(productSetImportTopicConfigId) && importJobsLoading));
 
   // Fetch danh sách Set
-  const { data, isLoading, mutate } = useSWR(
+  const { data, isLoading, isValidating, mutate } = useSWR(
     ['product/admin/product-sets', screenState.page, screenState.take, screenState.search, screenState.status],
     () =>
       productSetApi.getAdminProductSetList({
@@ -321,6 +321,7 @@ const ProductSetListPage = () => {
                   rows={rows}
                   columns={columns}
                   getRowId={(row) => row.id}
+                  loading={Boolean(data) && isValidating}
                   containerSx={{ flex: 1, minHeight: 0, height: '100%' }}
                   onRowClick={(row) => navigate(getProductSetDetailPath(row.id))}
                   emptyTitle="Không có bộ sản phẩm nào"

@@ -377,6 +377,7 @@ const CollectionFormPage = () => {
                   rows={formState.pagedRows}
                   columns={columns}
                   getRowId={(r) => r.id}
+                  loading={Boolean(formState.collection) && formState.isValidating}
                   selectable
                   selectedRowIds={formState.selectedRowIds}
                   onToggleSelectAll={(checked, rows) => formState.setSelectedRowIds(checked ? rows.map((r) => r.id) : [])}

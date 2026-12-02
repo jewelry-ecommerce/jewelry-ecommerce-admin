@@ -110,6 +110,7 @@ const OrderDataPage = () => {
               rows={d.visibleOrders}
               columns={d.columns}
               getRowId={(order) => order.id}
+              loading={d.visibleOrders.length > 0 && d.isLoading}
               selectable
               selectedRowIds={d.selectedOrderIds}
               sortField={d.sortField ?? undefined}

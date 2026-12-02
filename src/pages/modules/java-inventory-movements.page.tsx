@@ -17,7 +17,7 @@ export default function JavaInventoryMovementsPage() {
   const [take, setTake] = useState<number>(JAVA_OPERATIONS.pageSize), [selected, setSelected] = useState<number | null>(null);
   const invalid = (filters.skuId && (!Number.isSafeInteger(Number(filters.skuId)) || Number(filters.skuId) < 1))
     || (filters.from && filters.to && filters.from > filters.to);
-  const { data, error, isLoading, mutate } = useSWR(invalid ? null : ["java-movements", filters, page, take],
+  const { data, error, isLoading, isValidating, mutate } = useSWR(invalid ? null : ["java-movements", filters, page, take],
     () => javaInventoryMovements(filters, page, take));
   const updateFilters = (value: JavaMovementFilters) => { setFilters(value); setPage(1); };
   return <WrapperComponent label="Lịch sử tồn kho"><Stack gap={2}>
@@ -31,7 +31,7 @@ export default function JavaInventoryMovementsPage() {
     {error && <Alert severity="error">{error instanceof Error ? error.message : "Không tải được lịch sử kho."}</Alert>}
     {isLoading && <LinearProgress />}
     <DataTableContentCard><DataTable rows={invalid || isLoading ? [] : data?.list ?? []} columns={movementColumns}
-      getRowId={row => row.id} onRowClick={row => setSelected(row.id)} emptyTitle="Chưa có điều chỉnh"
+      loading={Boolean(data) && isValidating} getRowId={row => row.id} onRowClick={row => setSelected(row.id)} emptyTitle="Chưa có điều chỉnh"
       emptyDescription="Lịch sử xuất hiện sau khi nhập hoặc điều chỉnh tồn kho." />
       <DataTablePagination page={page} pageSize={take} totalItems={data?.total ?? 0} itemLabel="điều chỉnh"
         onPageChange={setPage} onPageSizeChange={value => { setTake(value); setPage(1); }} />

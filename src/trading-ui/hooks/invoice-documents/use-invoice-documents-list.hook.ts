@@ -191,6 +191,7 @@ export const useInvoiceDocumentsList = () => {
     isTimeRangeDialogOpen,
     isLoading,
     isValidating,
+    listRefetching: Boolean(data) && isValidating,
     mutate,
     setPage: (value: number) => {
       setSelectedRowIds([]);

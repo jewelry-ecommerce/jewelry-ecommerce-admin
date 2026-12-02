@@ -153,7 +153,7 @@ export const useReturnExchangesList = ({ initialAdvancedFilters, pageSize }: { i
   }, [activeStatus, appliedAdvancedFilters, currentPageSize, customDateRange, page, searchValue, selectedTimeOption, sortDirection, sortField]);
 
   const requestParamsKey = useMemo(() => JSON.stringify(requestParams), [requestParams]);
-  const { data, error, isLoading, mutate } = useSWR([ORDER_RETURN_LIST_SWR_KEY, requestParamsKey] as const, async () => await getOrderReturnList(requestParams), {
+  const { data, error, isLoading, isValidating, mutate } = useSWR([ORDER_RETURN_LIST_SWR_KEY, requestParamsKey] as const, async () => await getOrderReturnList(requestParams), {
     revalidateOnFocus: false,
     keepPreviousData: true,
   });
@@ -264,6 +264,7 @@ export const useReturnExchangesList = ({ initialAdvancedFilters, pageSize }: { i
     rows,
     totalItems,
     isLoading,
+    listRefetching: Boolean(data) && isValidating,
     statusTabs,
     handleSortChange,
     handleToggleSelectRow,

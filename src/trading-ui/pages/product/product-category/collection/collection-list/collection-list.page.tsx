@@ -50,7 +50,7 @@ const ProductCollectionListPage = () => {
   const statusFilterValue = screenState.status ?? COLLECTION_STATUS_FILTER_ALL;
 
   // function
-  const { data, isLoading, mutate } = useSWR(
+  const { data, isLoading, isValidating, mutate } = useSWR(
     ['product/admin/collections', screenState.page, screenState.take, screenState.search, screenState?.brandId, screenState.status],
     () =>
       collectionApi.getCollectionList({
@@ -244,6 +244,7 @@ const ProductCollectionListPage = () => {
                   rows={rows}
                   columns={columns}
                   getRowId={(r) => r.id}
+                  loading={Boolean(data) && isValidating}
                   containerSx={{ flex: 1, minHeight: 0, height: '100%' }}
                   emptyTitle="Không có bộ sưu tập phù hợp"
                   emptyDescription="Thử đổi từ khóa tìm kiếm hoặc bộ lọc."

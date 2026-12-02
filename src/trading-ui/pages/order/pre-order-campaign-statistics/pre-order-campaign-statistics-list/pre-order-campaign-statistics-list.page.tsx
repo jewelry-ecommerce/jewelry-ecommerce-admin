@@ -173,6 +173,7 @@ const PreOrderCampaignStatisticsListPage = () => {
               columns={columns}
               rows={rows}
               getRowId={(row) => row.id}
+              loading={Boolean(listSwr.data) && listSwr.isValidating}
               emptyTitle="Không có chiến dịch nào"
               emptyDescription="Thử đổi bộ lọc tìm kiếm hoặc trạng thái."
               tableMinWidth={1600}

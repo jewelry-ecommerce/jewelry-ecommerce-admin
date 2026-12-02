@@ -294,6 +294,7 @@ const InvoiceDocumentsListPage = () => {
               rows={d.rows}
               columns={columns}
               getRowId={(row) => row.id}
+              loading={d.listRefetching}
               selectable
               selectedRowIds={d.selectedRowIds}
               sortField={d.sortField ?? undefined}

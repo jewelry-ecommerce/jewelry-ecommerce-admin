@@ -3,7 +3,7 @@ import React, { useCallback, useMemo, useState, type ChangeEvent } from 'react';
 import useSWR from 'swr';
 import useSWRInfinite from 'swr/infinite';
 import { CloseRounded as IconElement } from '@mui/icons-material';
-import { LayersThree01, Plus, Upload01 } from '@untitledui/icons';
+import { Plus } from '@untitledui/icons';
 import { categoryApi } from '../../../../../apis/category/category.api';
 import { collectionApi } from '../../../../../apis/collection/collection.api';
 import { promotionApi } from '@/apis/java/java-label-picker.api';
@@ -47,9 +47,6 @@ export interface LabelDisplayScopePanelProps {
   onCollectionsChange: (rows: LabelDisplaySelectedCollection[]) => void;
   selectedProducts: LabelDisplaySelectedProduct[];
   onProductsChange: (rows: LabelDisplaySelectedProduct[]) => void;
-  onImportExcel?: () => void;
-  showTaskManagerButton?: boolean;
-  onOpenTaskManager?: () => void;
 }
 
 const mapCampaignToPickItem = (item: { id: string; source: 'DRAFT' | 'PUBLISHED'; name: string; draftStatus?: string; promotionStatus?: string }): LabelDisplayPromotionPickItem | null => {
@@ -114,9 +111,6 @@ export const LabelDisplayScopePanel = ({
   onCollectionsChange,
   selectedProducts,
   onProductsChange,
-  onImportExcel,
-  showTaskManagerButton = false,
-  onOpenTaskManager,
 }: LabelDisplayScopePanelProps) => {
   const [productDialogOpen, setProductDialogOpen] = useState(false);
   const [categoryTreeRequested, setCategoryTreeRequested] = useState(selectedCategories.length > 0);
@@ -293,21 +287,6 @@ export const LabelDisplayScopePanel = ({
                     onClick={() => setProductDialogOpen(true)}
                     {...contentLabelDisplayButtonPermission('label_display_add_product', 'Thêm biến thể', 'api_cms_page_update')}
                   />
-                  <ButtonIconContentComponent
-                    icon={<Upload01 size={20} color="#737373" />}
-                    content="Import Excel"
-                    disabled={!onImportExcel}
-                    onClick={onImportExcel}
-                    {...contentLabelDisplayButtonPermission('label_display_import_excel', 'Import Excel', 'api_cms_page_update')}
-                  />
-                  {showTaskManagerButton ? (
-                    <ButtonIconContentComponent
-                      icon={<LayersThree01 size={20} color="#737373" />}
-                      content="Trình quản lý tác vụ"
-                      onClick={onOpenTaskManager}
-                      {...contentLabelDisplayButtonPermission('label_display_task_manager', 'Trình quản lý tác vụ', 'api_cms_page_update')}
-                    />
-                  ) : null}
                 </StackRow>
               ) : (
                 <Box />

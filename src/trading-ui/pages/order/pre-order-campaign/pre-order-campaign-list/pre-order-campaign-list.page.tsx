@@ -253,6 +253,7 @@ const PreOrderCampaignListPage = () => {
                 columns={columns}
                 rows={rows}
                 getRowId={(row) => row.id}
+                loading={Boolean(listSwr.data) && listSwr.isValidating}
                 containerSx={{ flex: 1, minHeight: 0, height: '100%' }}
                 emptyTitle="Chưa có chiến dịch đặt trước nào"
                 emptyDescription="Tạo chiến dịch mới hoặc thử đổi bộ lọc tìm kiếm."
