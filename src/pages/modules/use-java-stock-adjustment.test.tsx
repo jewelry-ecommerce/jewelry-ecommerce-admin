@@ -24,7 +24,7 @@ beforeEach(async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   container = document.createElement("div"); root = createRoot(container);
   await act(async () => root.render(<Harness />));
-  await act(async () => current().setQuantity("2"));
+  await act(async () => current().setQuantity(2));
 });
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); });
 test("network retry keeps its key; editing payload starts a new attempt", async () => {
@@ -34,7 +34,7 @@ test("network retry keeps its key; editing payload starts a new attempt", async 
   const first = mocks.adjust.mock.calls[0][3].idempotencyKey;
   expect(mocks.adjust.mock.calls[1][3].idempotencyKey).toBe(first);
   expect(mocks.close).not.toHaveBeenCalled();
-  await act(async () => current().setQuantity("3"));
+  await act(async () => current().setQuantity(3));
   await act(async () => current().save());
   expect(mocks.adjust.mock.calls[2][3].idempotencyKey).not.toBe(first);
 });
